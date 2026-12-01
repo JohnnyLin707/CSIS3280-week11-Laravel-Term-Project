@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CSIS 3280 Fall 2026 Term Project 完成指导书：Laravel 12 选题、数据库设计、CRUD、认证、API、报告、视频与打包提交步骤。">
+  <title>CSIS 3280 Term Project · 完成指导书</title>
+  <style>
+    :root {
+      --nav-h: 58px;
+      --sidebar-w: 286px;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #1f2937;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-soft: #eef2ff;
+      --accent: #0d9488;
+      --accent-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --shadow: 0 18px 46px rgba(15,23,42,.09);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--primary); }
+
+    /* ---------- 顶部导航 ---------- */
+    .topbar {
+      position: fixed; inset: 0 0 auto 0; height: var(--nav-h); z-index: 100;
+      display: flex; align-items: center; gap: 12px; padding: 0 18px;
+      color: #fff;
+      background: linear-gradient(135deg, #1e1b4b, #312e81 55%, #0f766e 145%);
+      box-shadow: 0 8px 24px rgba(15,23,42,.2);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+    .brand .logo {
+      width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px;
+      background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); font-size: 12px;
+    }
+    .brand small { display: block; color: #a7f3d0; font-size: 11px; font-weight: 600; line-height: 1.2; }
+    .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .top-btn, .menu-btn {
+      border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.12); color: #fff;
+      border-radius: 10px; padding: 7px 13px; font-size: 13px; font-weight: 800;
+      text-decoration: none; cursor: pointer; transition: .16s ease; white-space: nowrap;
+    }
+    .top-btn:hover, .menu-btn:hover { background: rgba(255,255,255,.22); }
+    .top-btn.primary { background: linear-gradient(135deg, #0d9488, #4f46e5); border-color: transparent; }
+    .menu-btn { display: none; }
+    #progress { position: fixed; top: var(--nav-h); left: 0; height: 3px; width: 0; background: linear-gradient(90deg, #a7f3d0, #818cf8); z-index: 101; transition: width .2s ease; }
+
+    /* ---------- 侧边目录 ---------- */
+    .sidebar {
+      position: fixed; top: var(--nav-h); bottom: 0; left: 0; width: var(--sidebar-w); z-index: 90;
+      overflow-y: auto; padding: 18px 14px 28px; background: #fff; border-right: 1px solid var(--line);
+      transition: transform .25s ease;
+    }
+    .sidebar-title { margin: 0 6px 12px; color: var(--muted); font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .toc { display: flex; flex-direction: column; gap: 2px; }
+    .toc a {
+      display: flex; align-items: baseline; gap: 9px; padding: 7px 9px; border-radius: 9px;
+      color: #475569; text-decoration: none; font-size: 12.5px; line-height: 1.35; transition: .15s ease;
+    }
+    .toc a:hover { background: var(--primary-soft); color: var(--primary); }
+    .toc a.active { background: var(--primary); color: #fff; font-weight: 700; }
+    .toc a .n { flex: 0 0 24px; color: #94a3b8; font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 800; }
+    .toc a.active .n { color: #c7d2fe; }
+    .sidebar-hint { margin: 16px 8px 0; padding-top: 14px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 11px; }
+
+    /* ---------- 主体 ---------- */
+    .app { margin-left: var(--sidebar-w); padding: calc(var(--nav-h) + 26px) 28px 70px; transition: margin-left .25s ease; }
+    body.sidebar-hidden .app { margin-left: 0; }
+    body.sidebar-hidden .sidebar { transform: translateX(-100%); }
+
+    .hero {
+      max-width: 1080px; margin: 0 auto 22px; padding: 34px 38px; border-radius: var(--radius); color: #fff;
+      background: radial-gradient(circle at 88% 12%, rgba(45,212,191,.34), transparent 32%), linear-gradient(135deg, #1e1b4b, #3730a3 70%, #0f766e 150%);
+      box-shadow: var(--shadow);
+    }
+    .hero .eyebrow { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #c7d2fe; }
+    .hero h1 { margin: 12px 0 6px; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; letter-spacing: -.025em; }
+    .hero p { margin: 6px 0 0; color: #e0e7ff; font-size: 14px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .hero-meta span { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); font-size: 11.5px; font-weight: 700; }
+
+    .section {
+      max-width: 1080px; margin: 0 auto 20px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; scroll-margin-top: calc(var(--nav-h) + 18px);
+    }
+    .section-head { padding: 22px 34px 18px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, #fbfcff); }
+    .section-head .kicker { color: var(--primary); font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .section-head h2 { margin: 4px 0 4px; font-size: 23px; line-height: 1.25; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .section-body { padding: 26px 34px 30px; }
+
+    h3 { font-size: 17px; margin: 24px 0 8px; color: #334155; }
+    h3:first-child { margin-top: 0; }
+    h4 { font-size: 14px; margin: 14px 0 6px; color: var(--primary-dark); }
+    p { margin: 9px 0; }
+    ul, ol { padding-left: 22px; margin: 9px 0; }
+    li { margin: 5px 0; }
+    code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+    p code, li code, td code, th code { padding: 2px 6px; border-radius: 5px; background: var(--surface-2); color: #b91c1c; font-size: .9em; }
+
+    .lead { font-size: 15px; color: #475569; margin: 0 0 16px; }
+    .callout { margin: 15px 0; padding: 14px 16px; border-radius: 12px; border: 1px solid; font-size: 13.5px; }
+    .callout p:first-child { margin-top: 0; }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout.info { background: var(--primary-soft); border-color: #c7d2fe; color: var(--primary-dark); }
+    .callout.tip { background: var(--accent-soft); border-color: #99f6e4; color: #115e59; }
+    .callout.warn { background: var(--warn-soft); border-color: #fde68a; color: var(--warn); }
+    .callout.danger { background: var(--danger-soft); border-color: #fecaca; color: #991b1b; }
+    .callout strong { display: inline-block; margin-right: 6px; }
+
+    .grid { display: grid; gap: 14px; }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    .card { padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .card h4 { margin-top: 0; }
+    .card p, .card ul { font-size: 13px; color: #475569; }
+    .card ul { padding-left: 18px; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 900; white-space: nowrap; }
+    .badge.must { background: #dbeafe; color: #1d4ed8; }
+    .badge.good { background: #dcfce7; color: #15803d; }
+    .badge.warn { background: #fef3c7; color: #b45309; }
+    .badge.risk { background: #fee2e2; color: #b91c1b; }
+
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: #334155; font-weight: 800; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fafbff; }
+
+    .code-wrap { position: relative; margin: 13px 0 17px; }
+    .code-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 10px 10px 0 0; background: #1f2937; color: #cbd5e1; font-size: 11.5px; font-weight: 700; }
+    .copy-btn { border: 1px solid #475569; background: #334155; color: #e2e8f0; border-radius: 7px; padding: 2px 9px; font-size: 11px; cursor: pointer; }
+    .copy-btn:hover { background: var(--primary); border-color: var(--primary); }
+    .copy-btn.done { background: var(--accent); border-color: var(--accent); }
+    pre { margin: 0; padding: 15px 17px; background: var(--code-bg); color: var(--code-text); border-radius: 0 0 10px 10px; overflow-x: auto; font-size: 12.4px; line-height: 1.6; tab-size: 2; }
+
+    .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 7px; margin: 16px 0; }
+    .flow-node { flex: 1 1 132px; min-width: 112px; padding: 12px 9px; text-align: center; border: 1px solid #c7d2fe; border-radius: 11px; background: linear-gradient(180deg, #fff, var(--primary-soft)); color: var(--primary-dark); font-weight: 800; font-size: 13px; }
+    .flow-node small { display: block; margin-top: 3px; font-weight: 500; color: var(--muted); font-size: 11px; }
+    .flow-arrow { align-self: center; color: var(--primary); font-weight: 900; }
+
+    .step { position: relative; padding: 16px 18px 16px 56px; margin: 12px 0; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .step .no { position: absolute; left: 15px; top: 16px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--primary); color: #fff; font-size: 12px; font-weight: 900; }
+    .step h4 { margin: 0 0 4px; font-size: 15px; }
+    .step ul, .step ol { margin-bottom: 0; }
+
+    .erd { margin: 16px 0; padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: #fbfcff; overflow-x: auto; }
+    .erd svg { width: 100%; min-width: 720px; height: auto; display: block; }
+
+    .checklist { display: grid; gap: 8px; margin: 14px 0; }
+    .check-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 13px; }
+    .check-row input { margin-top: 4px; accent-color: var(--primary); }
+    .check-row.done { background: var(--accent-soft); border-color: #99f6e4; text-decoration: line-through; color: #64748b; }
+
+    .tree { padding: 15px 17px; border-radius: 12px; background: #0f172a; color: #cbd5e1; font-family: Consolas, Menlo, monospace; font-size: 12px; line-height: 1.7; overflow-x: auto; white-space: pre; }
+    .tree b { color: #93c5fd; }
+    .tree i { color: #6ee7b7; font-style: normal; }
+
+    .foot { max-width: 1080px; margin: 26px auto 0; color: var(--muted); font-size: 11.5px; text-align: center; }
+
+    @media (max-width: 1180px) {
+      .grid.cols-4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .grid.cols-3 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 900px) {
+      .topbar { flex-wrap: wrap; height: auto; min-height: var(--nav-h); padding: 10px 14px; }
+      .brand small { display: none; }
+      .top-actions { margin-left: auto; }
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); box-shadow: 18px 0 50px rgba(15,23,42,.18); }
+      .sidebar.open { transform: translateX(0); }
+      .app { margin-left: 0; padding: calc(var(--nav-h) + 46px) 14px 50px; }
+      .hero, .section-head, .section-body { padding-left: 20px; padding-right: 20px; }
+      .grid.cols-2, .grid.cols-3, .grid.cols-4 { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); }
+    }
+    @media print {
+      .topbar, .sidebar, #progress, .menu-btn, .copy-btn { display: none !important; }
+      .app { margin: 0; padding: 0; }
+      body { background: #fff; }
+      .hero, .section { box-shadow: none; border-color: #cbd5e1; break-inside: avoid; }
+      .section { margin-bottom: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">TP</span>
+      <span>CSIS 3280 · Term Project<small>Laravel 12 完成指导书</small></span>
+    </div>
+    <div class="top-actions">
+      <a class="top-btn" href="index.html">← 返回讲义</a>
+      <button class="top-btn primary" id="printBtn">打印 / 存 PDF</button>
+      <button class="menu-btn" id="menuBtn">☰ 目录</button>
+    </div>
+  </header>
+  <div id="progress"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-title">Term Project · 目录</div>
+    <nav class="toc" id="toc">
+      <a href="#overview"><span class="n">01</span><span>要求速览与评分</span></a>
+      <a href="#topics"><span class="n">02</span><span>选题方向与推荐主题</span></a>
+      <a href="#scope"><span class="n">03</span><span>实体设计与 ERD</span></a>
+      <a href="#stack"><span class="n">04</span><span>技术栈与额外包</span></a>
+      <a href="#steps"><span class="n">05</span><span>详细实施步骤</span></a>
+      <a href="#crud"><span class="n">06</span><span>页面 / 路由 / 控制器清单</span></a>
+      <a href="#api"><span class="n">07</span><span>第三方 API 集成</span></a>
+      <a href="#report"><span class="n">08</span><span>项目报告写法</span></a>
+      <a href="#video"><span class="n">09</span><span>8 分钟视频脚本</span></a>
+      <a href="#submit"><span class="n">10</span><span>打包与提交结构</span></a>
+      <a href="#checklist"><span class="n">11</span><span>最终自检清单</span></a>
+    </nav>
+    <div class="sidebar-hint">点击目录跳转；顶部“打印 / 存 PDF”可导出纸质清单。</div>
+  </aside>
+
+  <div class="app">
+    <div class="hero">
+      <span class="eyebrow">CSIS 3280 · FALL 2026 · TERM PROJECT</span>
+      <h1>Term Project 完成指导书</h1>
+      <p>从“选什么题”到“怎样拿满分”：Laravel 12 + MySQL/MariaDB + Laravel/UI 认证 + CRUD + 第三方 API + 报告 + 视频 + zip 提交。</p>
+      <div class="hero-meta">
+        <span>满分 24 marks</span><span>Functionality 12</span><span>API 2</span><span>Documentation 6</span><span>Video 4</span>
+      </div>
+    </div>
+
+    <!-- 01 -->
+    <section class="section" id="overview">
+      <div class="section-head"><div class="kicker">01 · Requirements Map</div><h2>要求速览与评分地图</h2><p>先把“必须做到的硬条件”圈出来，再决定题目。任何硬条件缺失都会直接扣分。</p></div>
+      <div class="section-body">
+        <p class="lead">这个项目不是单纯展示 CRUD，而是要做到“像一个真实、有目的的小型网站”。评分委员会看四块：功能 12 分、API 2 分、文档 6 分、视频 4 分。<strong>没有文档和视频链接会被给零分。</strong></p>
+
+        <div class="grid cols-2">
+          <div class="card">
+            <h4>硬性技术栈 <span class="badge must">MUST</span></h4>
+            <ul>
+              <li>Laravel <strong>12.0</strong>，与课堂 demo 一致。</li>
+              <li><strong>MySQL 或 MariaDB</strong>；不能用 SQLite 交付。</li>
+              <li><strong>laravel/ui</strong> 包完成认证，不要手写一套替代认证。</li>
+              <li>提交文件夹里<strong>不能包含 vendor</strong>。</li>
+              <li>额外包必须能用 <code>composer require</code> 安装，并写进报告。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>硬性功能 <span class="badge must">MUST</span></h4>
+            <ul>
+              <li>至少 3 类视图：Home / Admin / 主实体视图。</li>
+              <li>模型数量 ≥ <strong>N + 1</strong>；N = 队员数（最多 2 人）。</li>
+              <li>其中一个模型必须是 <code>User</code>，且区分 admin / normal user。</li>
+              <li>主实体除 <code>id</code>、timestamps 外至少 <strong>5 个不同类型</strong>的属性。</li>
+              <li>每个模型都要有对应 view + controller，并支持 CRUD。</li>
+              <li>表单校验必须生效，无效数据不能写入数据库。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout danger"><strong>零分风险</strong>报告没有按段落写、视频链接没有放进 <code>Documentation/video_link.txt</code>、或提交包没有文档，都可能被直接判零。不要把报告写成 Mostly bullet points。</div>
+
+        <h3>评分表怎么转化成行动</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>评分项</th><th>分值</th><th>你要交付的证据</th></tr></thead>
+            <tbody>
+              <tr><td>Functionality</td><td>12</td><td>技术栈、模型数量、角色、CRUD、校验、Admin panel、真实场景感、无报错、代码结构清晰且有注释。</td></tr>
+              <tr><td>API and web service</td><td>2</td><td>接入一个第三方 API，例如天气、图片、电影/游戏数据；页面上有可见结果。</td></tr>
+              <tr><td>Documentation</td><td>6</td><td>英文段落式报告：Title、Introduction、Project description、技术栈、功能、ERD/类图、分工、部署手册、≤2 页使用手册。</td></tr>
+              <tr><td>Video presentation</td><td>4</td><td>约 8 分钟；成员露脸；介绍项目、演示全部功能；YouTube unlisted 链接写入 txt。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn"><strong>Plagiarism 提醒</strong>老师明确写了：与其他同学、往届或其他 section 相似，或明显来自互联网模板，都会按 plagiarism 处理，成绩为零并上报。选题、字段、文案、UI 和数据都要做出自己的定制。</div>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="section" id="topics">
+      <div class="section-head"><div class="kicker">02 · Topic Direction</div><h2>选题方向与推荐主题</h2><p>选题原则：真实场景、关系清楚、CRUD 自然、便于演示 API，且能在 8 分钟视频里讲明白。</p></div>
+      <div class="section-body">
+        <p class="lead">不要选“只有一张表的 To-do List”，那不够支撑 N+1 模型和 Admin panel。建议选“有一个主实体 + 一个辅助实体 + User”的小系统。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>方向</th><th>主实体（5+ 类型属性）</th><th>第二实体</th><th>适合 API</th><th>难度</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Course Resource Hub</strong><br>课程资源分享站</td><td><code>Resource</code>：title(string)、description(text)、price(decimal)、downloads(int)、is_public(bool)、published_at(datetime)、file_path(string)</td><td><code>Category</code></td><td>REST Countries / Open-Meteo</td><td><span class="badge good">推荐</span></td></tr>
+              <tr><td>Campus Event Booking<br>校园活动预约</td><td><code>Event</code>：name、venue、capacity、starts_at、fee、image、status</td><td><code>Booking</code></td><td>Open-Meteo 天气提示</td><td>中</td></tr>
+              <tr><td>SkillSwap Marketplace<br>技能交换平台</td><td><code>Skill</code>：title、level、duration、price、available、tags、thumbnail</td><td><code>Review</code></td><td>DummyJSON / PokeAPI</td><td>中</td></tr>
+              <tr><td>Personal Finance Tracker<br>个人记账</td><td><code>Transaction</code>：amount(decimal)、type(enum)、note(text)、date、category_id、receipt</td><td><code>Category</code></td><td>ExchangeRate API</td><td>中高</td></tr>
+              <tr><td>MiniMovie / Game Library<br>影剧游戏资料库</td><td><code>Title</code>：name、genre、release_year、rating、platform、poster、synopsis</td><td><code>Review</code></td><td>OMDb / RAWG（可能需要 key）</td><td>中</td></tr>
+              <tr><td>Travel Itinerary Planner<br>旅行行程规划</td><td><code>Trip</code>：destination、days、budget、start_date、completed、notes、cover</td><td><code>Stop</code></td><td>Open-Meteo / REST Countries</td><td>中</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip"><strong>推荐选择：Course Resource Hub</strong>理由：和课程背景相关但不照抄 onlineStore；实体容易解释；角色权限自然；Admin panel 有实际意义；API 可以 harmless 地放在详情页显示“当前城市天气”，演示效果明确。</div>
+
+        <h3>推荐主题一句话描述</h3>
+        <p>一个面向 CSIS 学生的课程资源分享平台：普通用户浏览和搜索资源，管理员管理分类、资源与用户，并在资源详情页通过第三方天气 API 显示适合学习的本地天气提示。</p>
+
+        <div class="flow">
+          <div class="flow-node">Home<small>公开浏览资源</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">Auth<small>laravel/ui 登录注册</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">Resource<small>主实体 CRUD</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">Category<small>辅助实体 CRUD</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">Admin<small>用户 / 资源 / 分类管理</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">API<small>天气提示</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="section" id="scope">
+      <div class="section-head"><div class="kicker">03 · Data Design</div><h2>实体设计与 ERD</h2><p>先确定 N+1 模型，再写 migration。不要先写代码后补数据库设计。</p></div>
+      <div class="section-body">
+        <h3>N + 1 怎么算</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>队伍人数 N</th><th>最少模型数 N+1</th><th>本指导建议</th></tr></thead>
+            <tbody>
+              <tr><td>1 人</td><td>2 个</td><td><code>users</code> + <code>resources</code>；仍建议加 <code>categories</code> 让项目更像真实网站。</td></tr>
+              <tr><td>2 人</td><td>3 个</td><td><code>users</code> + <code>resources</code> + <code>categories</code>，刚好满足要求。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>主实体 resources 字段示例（7 个，类型不同）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>字段</th><th>类型</th><th>说明</th><th>校验建议</th></tr></thead>
+            <tbody>
+              <tr><td><code>title</code></td><td>string / VARCHAR</td><td>资源标题</td><td><code>required|max:255</code></td></tr>
+              <tr><td><code>description</code></td><td>text / TEXT</td><td>资源简介</td><td><code>required|min:20</code></td></tr>
+              <tr><td><code>price</code></td><td>decimal(8,2)</td><td>价格，0 表示免费</td><td><code>required|numeric|min:0</code></td></tr>
+              <tr><td><code>downloads</code></td><td>integer</td><td>下载次数</td><td><code>integer|min:0</code></td></tr>
+              <tr><td><code>is_public</code></td><td>boolean / TINYINT</td><td>是否公开</td><td><code>boolean</code></td></tr>
+              <tr><td><code>published_at</code></td><td>datetime</td><td>发布时间</td><td><code>nullable|date</code></td></tr>
+              <tr><td><code>image_path</code></td><td>string</td><td>封面图路径</td><td><code>nullable|image|max:2048</code></td></tr>
+              <tr><td><code>category_id</code></td><td>unsignedBigInteger / FK</td><td>外键 → categories.id</td><td><code>required|exists:categories,id</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout info"><strong>满足要求</strong>除 <code>id</code> 和 timestamps 外有 7 个属性，且覆盖 string / text / decimal / integer / boolean / datetime / FK 多种类型，超过“五个不同类型”的底线。</div>
+
+        <h3>ERD（PK / FK / Cardinality）</h3>
+        <div class="erd">
+          <svg viewBox="0 0 880 340" role="img" aria-label="Users、Resources、Categories 的 ERD">
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#4f46e5"/></marker>
+            </defs>
+            <g font-family="Consolas, Menlo, monospace" font-size="12">
+              <rect x="40" y="40" width="230" height="150" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+              <text x="56" y="68" font-weight="bold" fill="#3730a3">users</text>
+              <text x="56" y="92" fill="#1f2937">PK  id</text>
+              <text x="56" y="114" fill="#1f2937">    name / email</text>
+              <text x="56" y="136" fill="#1f2937">    password</text>
+              <text x="56" y="158" fill="#b91c1b">    role (admin|user)</text>
+              <text x="56" y="180" fill="#64748b">    timestamps</text>
+
+              <rect x="325" y="40" width="250" height="190" rx="12" fill="#ecfdf5" stroke="#0d9488" stroke-width="2"/>
+              <text x="341" y="68" font-weight="bold" fill="#115e59">resources</text>
+              <text x="341" y="92" fill="#1f2937">PK  id</text>
+              <text x="341" y="114" fill="#b91c1b">FK  category_id</text>
+              <text x="341" y="136" fill="#1f2937">    title / description</text>
+              <text x="341" y="158" fill="#1f2937">    price / downloads</text>
+              <text x="341" y="180" fill="#1f2937">    is_public</text>
+              <text x="341" y="202" fill="#1f2937">    published_at</text>
+              <text x="341" y="224" fill="#64748b">    image_path / timestamps</text>
+
+              <rect x="630" y="70" width="210" height="130" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+              <text x="646" y="98" font-weight="bold" fill="#92400e">categories</text>
+              <text x="646" y="122" fill="#1f2937">PK  id</text>
+              <text x="646" y="144" fill="#1f2937">    name / slug</text>
+              <text x="646" y="166" fill="#1f2937">    description</text>
+              <text x="646" y="188" fill="#64748b">    timestamps</text>
+
+              <line x1="270" y1="115" x2="325" y2="115" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow)"/>
+              <text x="278" y="106" fill="#4f46e5" font-weight="bold">1</text>
+              <text x="300" y="106" fill="#4f46e5" font-weight="bold">N</text>
+
+              <line x1="630" y1="135" x2="575" y2="135" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+              <text x="590" y="126" fill="#b45309" font-weight="bold">1</text>
+              <text x="612" y="126" fill="#b45309" font-weight="bold">N</text>
+
+              <text x="40" y="260" font-size="12" fill="#64748b">Cardinality：一个 user 可管理多个 resources（1:N）；一个 category 可包含多个 resources（1:N）。</text>
+              <text x="40" y="284" font-size="12" fill="#64748b">若需要更强关联，可给 resources 增加 user_id FK，表示“资源创建者”。</text>
+              <text x="40" y="312" font-size="12" fill="#b91c1b">Admin panel 的 cascading deletion：删除 category 时，可选择 cascadeOnDelete() 或阻止删除。</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="callout warn"><strong>如果只有 1 人</strong>最少 2 个模型即可，但报告里仍建议画 3 张表，并说明增加 <code>categories</code> 是为了让网站结构和真实场景更完整，这属于“beyond minimum”。</div>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="section" id="stack">
+      <div class="section-head"><div class="kicker">04 · Stack</div><h2>技术栈与额外包</h2><p>优先使用 Laravel 12 自带能力；任何额外 composer 包都要写进报告。</p></div>
+      <div class="section-body">
+        <div class="grid cols-2">
+          <div class="card">
+            <h4>必须使用</h4>
+            <ul>
+              <li>Laravel 12.0</li>
+              <li>MySQL / MariaDB</li>
+              <li><code>laravel/ui</code> + Bootstrap auth scaffolding</li>
+              <li>Eloquent ORM + Migration + Seeder</li>
+              <li>Blade templates</li>
+              <li>FormRequest validation</li>
+              <li>Middleware（角色控制）</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>可选且需报告说明</h4>
+            <ul>
+              <li><code>laravel/ui</code>（本身是必需认证包，也要写进报告）</li>
+              <li>图片处理：Laravel 自带 Storage + GD，无需额外包</li>
+              <li>HTTP 客户端：Laravel 自带 <code>Illuminate\Support\Facades\Http</code></li>
+              <li>如用额外包，例如 <code>barryvdh/laravel-debugbar</code>，必须列出 <code>composer require</code> 命令</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout tip"><strong>推荐“零额外包”策略</strong>认证用 <code>laravel/ui</code>，API 用 Laravel 自带 <code>Http</code> facade，图片用 <code>Storage</code> facade。这样报告更容易写，实验室机器也更容易跑。</div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="section" id="steps">
+      <div class="section-head"><div class="kicker">05 · Implementation</div><h2>详细实施步骤</h2><p>按 Step 0 → Step 13 做，每一步都有“完成标准”。建议直接照顺序推进。</p></div>
+      <div class="section-body">
+
+        <div class="step"><span class="no">0</span><h4>定题目、定分工、定 main student</h4>
+          <ul>
+            <li>队伍最多 2 人；选 1 人作为 main person，负责联系老师和最终提交。</li>
+            <li>用一句话写清：网站给谁用、解决什么问题、有哪些实体。</li>
+            <li>在纸上列 N+1 个模型、主实体的 7 个字段、角色 admin/user。</li>
+          </ul>
+          <p><strong>完成标准：</strong>能用 60 秒向同学讲清楚项目，不需要看代码。</p>
+        </div>
+
+        <div class="step"><span class="no">1</span><h4>创建 Laravel 12 项目</h4>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>composer create-project laravel/laravel:^12.0 course-resource-hub
+cd course-resource-hub
+php artisan --version</code></pre></div>
+          <p><strong>完成标准：</strong><code>php artisan --version</code> 显示 Laravel 12.x。</p>
+        </div>
+
+        <div class="step"><span class="no">2</span><h4>配置 MySQL / MariaDB</h4>
+          <p>在 XAMPP / MariaDB 中创建数据库 <code>course_resource_hub</code>，然后改 <code>.env</code>：</p>
+          <div class="code-wrap"><div class="code-label"><span>.env</span><button class="copy-btn">复制</button></div><pre><code>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=course_resource_hub
+DB_USERNAME=root
+DB_PASSWORD=</code></pre></div>
+          <p><strong>完成标准：</strong>访问首页不报数据库连接错；<code>php artisan migrate</code> 能建表。</p>
+        </div>
+
+        <div class="step"><span class="no">3</span><h4>安装 laravel/ui 并完成认证</h4>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>composer require laravel/ui
+php artisan ui bootstrap --auth
+npm install
+npm run build</code></pre></div>
+          <div class="callout warn"><strong>注意</strong>老师明确要求使用 Laravel/UI package。不要把这一步替换成手写 login 页面。若实验室 Node 环境缺失，先确认可用工具链，不要引入额外基础设施。</div>
+          <p><strong>完成标准：</strong>Register / Login 页面可用，注册后能登录，<code>users</code> 表有记录。</p>
+        </div>
+
+        <div class="step"><span class="no">4</span><h4>给 users 加 role 字段</h4>
+          <div class="code-wrap"><div class="code-label"><span>migration 修改示例</span><button class="copy-btn">复制</button></div><pre><code>$table-&gt;string('role')-&gt;default('user');</code></pre></div>
+          <p>如果你已经执行过初次 migrate，可新建 migration：</p>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:migration add_role_to_users_table --table=users</code></pre></div>
+          <p><strong>完成标准：</strong>数据库 <code>users.role</code> 存在；注册用户默认 <code>user</code>。</p>
+        </div>
+
+        <div class="step"><span class="no">5</span><h4>创建 models + migrations</h4>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:model Category -m
+php artisan make:model Resource -m</code></pre></div>
+          <ul>
+            <li><code>categories</code>：name(string)、slug(string unique)、description(text)。</li>
+            <li><code>resources</code>：上一节表格里的 7 个业务字段 + <code>category_id</code> FK。</li>
+            <li>在 <code>Resource</code> 模型写 <code>category()</code> belongsTo；在 <code>Category</code> 写 <code>resources()</code> hasMany。</li>
+          </ul>
+          <p><strong>完成标准：</strong>执行 <code>php artisan migrate</code> 后三张表都存在，外键关系正确。</p>
+        </div>
+
+        <div class="step"><span class="no">6</span><h4>Seeder 造真实数据</h4>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:seeder CategorySeeder
+php artisan make:seeder ResourceSeeder
+php artisan db:seed</code></pre></div>
+          <p>造 4–6 个分类、10–15 条资源、1 个 admin 用户、若干普通用户。不要只放 “test123”。</p>
+          <p><strong>完成标准：</strong>首页有足够内容可展示，视频里看起来像真实网站。</p>
+        </div>
+
+        <div class="step"><span class="no">7</span><h4>创建 controllers + requests</h4>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:controller Admin/ResourceController --resource
+php artisan make:controller Admin/CategoryController --resource
+php artisan make:controller Admin/UserController --resource
+php artisan make:controller ResourceController
+php artisan make:request StoreResourceRequest
+php artisan make:request UpdateResourceRequest</code></pre></div>
+          <div class="callout info"><strong>结构建议</strong>前台 <code>ResourceController</code> 只做 index/show；后台 <code>Admin\*Controller</code> 做完整 CRUD。这样职责清楚，报告也好写。</div>
+          <p><strong>完成标准：</strong>每个模型都有 controller；所有写操作都走 FormRequest 校验。</p>
+        </div>
+
+        <div class="step"><span class="no">8</span><h4>写 Blade 视图</h4>
+          <ul>
+            <li><code>resources/views/home/index.blade.php</code>：公开首页，显示资源卡片。</li>
+            <li><code>resources/views/resource/index.blade.php</code>：资源列表 / store view。</li>
+            <li><code>resources/views/resource/show.blade.php</code>：资源详情 + API 天气提示。</li>
+            <li><code>resources/views/admin/layout.blade.php</code> + 各模型 CRUD 页面。</li>
+            <li>用 <code>@extends</code>、<code>@section</code>、<code>@include</code>、<code>@foreach</code>。</li>
+          </ul>
+          <p><strong>完成标准：</strong>至少有 Home、Admin、Resource 三类独立视图；页面无 Laravel 错误页。</p>
+        </div>
+
+        <div class="step"><span class="no">9</span><h4>配置 routes + 角色中间件</h4>
+          <div class="code-wrap"><div class="code-label"><span>routes/web.php 片段</span><button class="copy-btn">复制</button></div><pre><code>Route::view('/', 'home.index')-&gt;name('home.index');
+Route::get('/resources', [ResourceController::class, 'index'])-&gt;name('resource.index');
+Route::get('/resources/{resource}', [ResourceController::class, 'show'])-&gt;name('resource.show');
+
+Route::middleware(['auth', 'admin'])-&gt;prefix('admin')-&gt;group(function () {
+    Route::resource('resources', Admin\ResourceController::class)-&gt;names([
+        'index' =&gt; 'admin.resource.index', 'create' =&gt; 'admin.resource.create',
+        'store' =&gt; 'admin.resource.store', 'show' =&gt; 'admin.resource.show',
+        'edit' =&gt; 'admin.resource.edit', 'update' =&gt; 'admin.resource.update',
+        'destroy' =&gt; 'admin.resource.destroy',
+    ]);
+    Route::resource('categories', Admin\CategoryController::class)-&gt;names([
+        'index' =&gt; 'admin.category.index', 'create' =&gt; 'admin.category.create',
+        'store' =&gt; 'admin.category.store', 'edit' =&gt; 'admin.category.edit',
+        'update' =&gt; 'admin.category.update', 'destroy' =&gt; 'admin.category.destroy',
+    ]);
+    Route::resource('users', Admin\UserController::class)-&gt;names([
+        'index' =&gt; 'admin.user.index', 'create' =&gt; 'admin.user.create',
+        'store' =&gt; 'admin.user.store', 'edit' =&gt; 'admin.user.edit',
+        'update' =&gt; 'admin.user.update', 'destroy' =&gt; 'admin.user.destroy',
+    ]);
+});</code></pre></div>
+          <p>创建 <code>IsAdmin</code> middleware 并在 <code>bootstrap/app.php</code> 注册别名 <code>admin</code>。</p>
+          <p><strong>完成标准：</strong>普通用户访问 <code>/admin</code> 被拒绝；管理员能进入后台。</p>
+        </div>
+
+        <div class="step"><span class="no">10</span><h4>实现 CRUD 与校验</h4>
+          <div class="code-wrap"><div class="code-label"><span>StoreResourceRequest rules()</span><button class="copy-btn">复制</button></div><pre><code>public function rules(): array
+{
+    return [
+        'title'        =&gt; 'required|string|max:255',
+        'description'  =&gt; 'required|string|min:20',
+        'price'        =&gt; 'required|numeric|min:0',
+        'downloads'    =&gt; 'integer|min:0',
+        'is_public'    =&gt; 'boolean',
+        'published_at' =&gt; 'nullable|date',
+        'image'        =&gt; 'nullable|image|max:2048',
+        'category_id'  =&gt; 'required|exists:categories,id',
+    ];
+}</code></pre></div>
+          <ul>
+            <li>Create：表单 → Request 校验 → Model::create / save。</li>
+            <li>Read：index 列表、show 详情。</li>
+            <li>Update：edit 回填 → Request 校验 → save。</li>
+            <li>Delete：后台删除；category 删除可做 cascading deletion 演示。</li>
+          </ul>
+          <p><strong>完成标准：</strong>故意输入空 title、负数 price、不存在的 category_id 都会被拦截，不会写库。</p>
+        </div>
+
+        <div class="step"><span class="no">11</span><h4>接入第三方 API</h4>
+          <p>见下一节 <a href="#api">第 07 节</a>。完成后详情页要能显示 API 结果，且 API 失败时页面不崩。</p>
+          <p><strong>完成标准：</strong>视频里能明确演示一次 API 数据加载。</p>
+        </div>
+
+        <div class="step"><span class="no">12</span><h4>QA 与代码清理</h4>
+          <ul>
+            <li>用普通用户/admin 分别走一遍全部流程。</li>
+            <li>检查所有表单错误提示、404、403 页面。</li>
+            <li>给关键方法加简短注释；删除调试 <code>dd()</code>。</li>
+            <li>运行 <code>php artisan route:list</code> 确认路由命名一致。</li>
+          </ul>
+          <p><strong>完成标准：</strong>没有 error message；代码结构清晰，评分点 12 分部分能拿稳。</p>
+        </div>
+
+        <div class="step"><span class="no">13</span><h4>写报告、录视频、打包</h4>
+          <p>按 <a href="#report">第 08 节</a> 写英文报告，按 <a href="#video">第 09 节</a> 录 8 分钟视频，按 <a href="#submit">第 10 节</a> 打包。</p>
+          <p><strong>完成标准：</strong>zip 能解压；解压后可直接 <code>composer install</code> 运行；Documentation 里有两个必需文件。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section class="section" id="crud">
+      <div class="section-head"><div class="kicker">06 · MVC Checklist</div><h2>页面 / 路由 / 控制器清单</h2><p>用这张表检查“每个模型都有 view + controller + CRUD”。</p></div>
+      <div class="section-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Model</th><th>前台 View</th><th>Admin View</th><th>Controller</th><th>CRUD 权限</th></tr></thead>
+            <tbody>
+              <tr><td><code>User</code></td><td>profile.show / edit（可选）</td><td>users/index, create, edit</td><td><code>Admin\UserController</code></td><td>Admin 全 CRUD；普通用户可读/改自己资料</td></tr>
+              <tr><td><code>Resource</code>（主实体）</td><td>resource/index, show</td><td>resources/index, create, edit</td><td><code>ResourceController</code> + <code>Admin\ResourceController</code></td><td>Admin 全 CRUD；普通用户 Read</td></tr>
+              <tr><td><code>Category</code></td><td>首页筛选标签</td><td>categories/index, create, edit</td><td><code>Admin\CategoryController</code></td><td>Admin 全 CRUD</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout info"><strong>Admin panel 价值</strong>不要只做一个“能增删改”的后台。加上用户角色、级联删除、资源发布状态、图片上传，就能体现老师说的“real-world website with purpose and objective”。</div>
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section class="section" id="api">
+      <div class="section-head"><div class="kicker">07 · Web Service</div><h2>第三方 API 集成</h2><p>2 分很容易拿，前提是页面上有可见结果，并且老师打开链接不用额外账号。</p></div>
+      <div class="section-body">
+        <p class="lead">推荐 <strong>Open-Meteo</strong>：免费、无需 API key、无需注册，适合实验室环境。在资源详情页根据一个城市显示“当前温度 / 天气码”，作为学习环境提示。</p>
+        <div class="code-wrap"><div class="code-label"><span>ResourceController@show 片段</span><button class="copy-btn">复制</button></div><pre><code>use Illuminate\Support\Facades\Http;
+
+public function show(Resource $resource)
+{
+    $weather = Http::timeout(5)-&gt;get('https://api.open-meteo.com/v1/forecast', [
+        'latitude'  =&gt; 49.28,
+        'longitude' =&gt; -123.12,
+        'current'   =&gt; 'temperature_2m,weather_code',
+    ]);
+
+    $current = $weather-&gt;successful() ? $weather-&gt;json('current') : null;
+
+    return view('resource.show', compact('resource', 'current'));
+}</code></pre></div>
+        <div class="code-wrap"><div class="code-label"><span>Blade 显示</span><button class="copy-btn">复制</button></div><pre><code>@if ($current)
+  &lt;p&gt;Local study weather: {{ $current['temperature_2m'] }}&deg;C&lt;/p&gt;
+@else
+  &lt;p&gt;Weather information is temporarily unavailable.&lt;/p&gt;
+@endif</code></pre></div>
+        <div class="callout tip"><strong>替代 API</strong>REST Countries（国家信息）、DummyJSON（假数据）、PokeAPI（游戏数据）也可以。若 API 需要 key，必须写进报告并放 <code>.env.example</code>，但老师视频访问不能要求登录。</div>
+        <div class="callout warn"><strong>必须做 fallback</strong>API 超时或失败时页面不能出现 error message。用 <code>try/catch</code> 或 <code>successful()</code> 判断，并显示友好提示。</div>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section class="section" id="report">
+      <div class="section-head"><div class="kicker">08 · Documentation</div><h2>项目报告写法（英文段落式）</h2><p>老师会看英文写作和组织结构。报告必须是 paragraph text，不能主要是 bullet points。</p></div>
+      <div class="section-body">
+        <div class="callout danger"><strong>硬性要求</strong>Project Report 文件放在 <code>Documentation/Project_ABcXXX.docx</code>。至少包含下面所有部分。Use manual 最多 2 页。</div>
+
+        <h3>报告目录模板</h3>
+        <ol>
+          <li><strong>Title Page</strong>：项目名、课程、学期、组员姓名和 ID、main student。</li>
+          <li><strong>Introduction</strong>：1 段，说明项目背景、目标和面向用户。</li>
+          <li><strong>Project Description</strong>：用段落描述每个 entity 及其关系；列出 technology stack；列出额外 library；描述 features 及其价值；放 ERD / class diagram；说明每个成员负责的 model/view/controller；列出扩展技术和第三方 API。</li>
+          <li><strong>Deployment Manual</strong>：如何在 lab computer 上运行；强调不需要额外基础设施。</li>
+          <li><strong>Use Manual</strong>：≤2 页，面向普通用户和管理员的操作说明。</li>
+        </ol>
+
+        <h3>可直接改写的英文段落模板</h3>
+        <div class="code-wrap"><div class="code-label"><span>Introduction 示例</span><button class="copy-btn">复制</button></div><pre><code>This project implements a Course Resource Hub for CSIS 3280 students who need a single place to discover, organize, and share learning materials. The application is built with Laravel 12 and MySQL because the course demos used the same framework and database environment. The main purpose of the system is to reduce the time students spend searching for reliable study resources while giving administrators a controlled way to publish and maintain those resources.</code></pre></div>
+        <div class="code-wrap"><div class="code-label"><span>Project Description 示例</span><button class="copy-btn">复制</button></div><pre><code>The application contains three main entities. The User entity stores authentication details and a role value that distinguishes administrators from normal users. The Category entity groups resources into topics such as database, programming, and framework. The Resource entity is the main business object and stores a title, description, price, download count, visibility flag, publication date, image path, and a foreign key to Category. A category has many resources, while each resource belongs to one category. This relationship allows the home page to filter resources by topic and allows the administrator panel to manage content systematically.</code></pre></div>
+        <div class="code-wrap"><div class="code-label"><span>Deployment Manual 示例</span><button class="copy-btn">复制</button></div><pre><code>To deploy the application on a laboratory computer, extract the submitted zip file and run composer install inside the Laravel project folder. Copy .env.example to .env, create a MySQL or MariaDB database named course_resource_hub, and update the DB_DATABASE, DB_USERNAME, and DB_PASSWORD values. Then run php artisan key:generate, php artisan migrate, and php artisan db:seed. Finally, run php artisan serve and open http://127.0.0.1:8000 in the browser. No additional utilities beyond the standard lab environment are required.</code></pre></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>报告小节</th><th>必须出现的内容</th></tr></thead>
+            <tbody>
+              <tr><td>Technology stack</td><td>Laravel 12、MySQL/MariaDB、laravel/ui、Blade、Eloquent、FormRequest、Storage/Http facade；额外包命令。</td></tr>
+              <tr><td>Features and value</td><td>认证、角色、CRUD、搜索/筛选、图片上传、Admin panel、API 天气提示；每项解释为什么有用。</td></tr>
+              <tr><td>ERD / class diagram</td><td>PK/FK 和 cardinality，例如 User 1:N Resource、Category 1:N Resource。</td></tr>
+              <tr><td>Responsibilities</td><td>用段落说明谁负责哪个 model/view/controller；1 人也要写清楚。</td></tr>
+              <tr><td>Extension + API</td><td>超出课堂的技术，例如 FormRequest、Middleware、Storage、Open-Meteo API。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section class="section" id="video">
+      <div class="section-head"><div class="kicker">09 · Video</div><h2>约 8 分钟视频脚本</h2><p>老师建议用 Zoom 录制，所有成员露脸并分别讲自己的贡献。视频文件不要放进提交包。</p></div>
+      <div class="section-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>时间</th><th>内容</th><th>画面 / 讲解重点</th></tr></thead>
+            <tbody>
+              <tr><td>00:00–00:40</td><td>成员介绍</td><td>Zoom 画面，每人说姓名、ID、负责模块。</td></tr>
+              <tr><td>00:40–01:30</td><td>项目简介</td><td>说明项目目的、目标用户、三个实体。</td></tr>
+              <tr><td>01:30–02:20</td><td>技术栈与 ERD</td><td>展示 Laravel 12、MySQL、laravel/ui、ERD 图。</td></tr>
+              <tr><td>02:20–03:20</td><td>认证与角色</td><td>演示注册、登录；普通用户访问 /admin 被拒绝；admin 登录成功。</td></tr>
+              <tr><td>03:20–05:20</td><td>主实体 CRUD</td><td>Resource 列表 → 创建 → 校验失败 → 编辑 → 删除；展示数据库变化。</td></tr>
+              <tr><td>05:20–06:20</td><td>Admin panel</td><td>Category + User CRUD；演示 cascading deletion 或发布状态控制。</td></tr>
+              <tr><td>06:20–07:10</td><td>第三方 API</td><td>打开资源详情页，显示 Open-Meteo 天气提示；说明失败 fallback。</td></tr>
+              <tr><td>07:10–07:50</td><td>总结与贡献</td><td>每人总结自己做了什么，对应 model/view/controller。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout info"><strong>链接要求</strong>上传到 YouTube，建议设为 unlisted。老师打开链接不能需要额外 account 或 login。只把 URL 写进 <code>Documentation/video_link.txt</code>，不要把 mp4 / mov 放进 zip。</div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="section" id="submit">
+      <div class="section-head"><div class="kicker">10 · Submission</div><h2>打包与提交结构</h2><p>严格按老师给的目录树打包；解压测试通过后再提交。</p></div>
+      <div class="section-body">
+        <div class="tree">Project_ABcXXX.zip
+└── <b>Project_ABcXXX</b>
+    ├── <b>&lt;your project name&gt;</b>          Laravel 项目根目录
+    │   ├── app/
+    │   ├── bootstrap/
+    │   ├── config/
+    │   ├── database/
+    │   ├── public/
+    │   ├── resources/
+    │   ├── routes/
+    │   ├── storage/
+    │   ├── tests/
+    │   ├── <i>.env.example</i>
+    │   ├── artisan
+    │   ├── composer.json
+    │   ├── composer.lock
+    │   └── package.json
+    └── <b>Documentation</b>
+        ├── <i>video_link.txt</i>             视频 URL（一行即可）
+        └── <i>Project_ABcXXX.docx</i>         英文项目报告</div>
+
+        <div class="callout danger"><strong>不要包含 vendor</strong>提交前删除 Laravel 项目里的 <code>vendor/</code> 和 <code>node_modules/</code>，也不要提交 <code>.env</code> 里的真实密钥；保留 <code>.env.example</code>。老师用 <code>composer install</code> 恢复依赖。</div>
+
+        <h3>提交前命令</h3>
+        <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>cd Project_ABcXXX/&lt;your project name&gt;
+rm -rf vendor node_modules
+cd ../
+zip -r Project_ABcXXX.zip Project_ABcXXX
+unzip -t Project_ABcXXX.zip</code></pre></div>
+        <div class="callout tip"><strong>Windows 用户</strong>可以用“压缩为 zip 文件”，不要用 rar / 7z / tar.gz。压缩后一定双击解压检查目录结构。</div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="section" id="checklist">
+      <div class="section-head"><div class="kicker">11 · Final Check</div><h2>最终自检清单</h2><p>逐项打勾。所有框都勾上，再提交。</p></div>
+      <div class="section-body">
+        <div class="checklist" id="checkList">
+          <label class="check-row"><input type="checkbox"><span>Laravel 12.0，<code>php artisan --version</code> 已确认。</span></label>
+          <label class="check-row"><input type="checkbox"><span>MySQL / MariaDB，<code>.env</code> 不是 sqlite。</span></label>
+          <label class="check-row"><input type="checkbox"><span><code>laravel/ui</code> 已安装，注册/登录可用。</span></label>
+          <label class="check-row"><input type="checkbox"><span>提交包里没有 <code>vendor</code> 和 <code>node_modules</code>。</span></label>
+          <label class="check-row"><input type="checkbox"><span>队伍 N 人，模型数 ≥ N+1；含 <code>User</code> 且区分角色。</span></label>
+          <label class="check-row"><input type="checkbox"><span>主实体除 id/timestamps 外有 ≥5 个不同类型属性。</span></label>
+          <label class="check-row"><input type="checkbox"><span>Home、Admin、Resource 三类视图都存在。</span></label>
+          <label class="check-row"><input type="checkbox"><span>每个 model 都有 controller + view + CRUD。</span></label>
+          <label class="check-row"><input type="checkbox"><span>FormRequest 校验生效，无效输入不会写库。</span></label>
+          <label class="check-row"><input type="checkbox"><span>Admin panel 可管理 Resource / Category / User。</span></label>
+          <label class="check-row"><input type="checkbox"><span>第三方 API 页面可见，失败有 fallback。</span></label>
+          <label class="check-row"><input type="checkbox"><span>英文报告为段落式，包含所有必需小节和 ERD。</span></label>
+          <label class="check-row"><input type="checkbox"><span>Use manual 不超过 2 页。</span></label>
+          <label class="check-row"><input type="checkbox"><span>视频约 8 分钟，成员露脸，链接无需登录。</span></label>
+          <label class="check-row"><input type="checkbox"><span><code>video_link.txt</code> 和 <code>Project_ABcXXX.docx</code> 都在 Documentation 里。</span></label>
+          <label class="check-row"><input type="checkbox"><span>zip 名称为 <code>Project_ABcXXX.zip</code>，且 <code>unzip -t</code> 通过。</span></label>
+        </div>
+        <div class="callout warn"><strong>最后提醒</strong>评分满分 24 分：<strong>12 + 2 + 6 + 4</strong>。文档和视频链接不是“加分项”，是硬要求；缺失会直接 zero。</div>
+      </div>
+    </section>
+
+    <div class="foot">CSIS 3280 Term Project Guide · 依据 Term Project PDF 与课程 Laravel demo 整理 · 仅用于本项目规划与自查</div>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const menuBtn = document.getElementById('menuBtn');
+      const links = Array.from(document.querySelectorAll('.toc a'));
+      const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+      const progress = document.getElementById('progress');
+
+      menuBtn.addEventListener('click', () => {
+        if (window.innerWidth <= 900) sidebar.classList.toggle('open');
+        else document.body.classList.toggle('sidebar-hidden');
+      });
+
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+      }
+
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => observer.observe(s));
+
+      function updateProgress() {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.closest('.code-wrap').querySelector('pre').textContent;
+          const done = () => {
+            btn.textContent = '已复制';
+            btn.classList.add('done');
+            setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('done'); }, 1300);
+          };
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
+          } else {
+            fallback(text, done);
+          }
+        });
+      });
+
+      function fallback(text, done) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+        document.body.removeChild(ta);
+      }
+
+      document.querySelectorAll('#checkList input').forEach(box => {
+        const row = box.closest('.check-row');
+        const sync = () => row.classList.toggle('done', box.checked);
+        box.addEventListener('change', sync);
+        sync();
+      });
+
+      setActive('overview');
+    })();
+  </script>
+</body>
+</html>

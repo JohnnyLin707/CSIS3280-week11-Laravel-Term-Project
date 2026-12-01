@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CSIS 3280 Lecture 10 / Lecture 11 Laravel 教材逐页中文精讲，含 Lecture10.pdf Laravel 部分与 Lecture11.pdf 全篇导航。">
+  <title>CSIS 3280 Lecture 10 / 11 · Laravel 逐页精讲</title>
+  <style>
+    :root {
+      --nav-h: 62px;
+      --sidebar-w: 300px;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #1f2937;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-soft: #eef2ff;
+      --accent: #0d9488;
+      --accent-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --shadow: 0 18px 46px rgba(15, 23, 42, .09);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: auto; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- 固定导航栏 ---------- */
+    .topbar {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: var(--nav-h);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 18px;
+      color: #fff;
+      background: linear-gradient(135deg, #1e1b4b, #312e81 55%, #0f766e 145%);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .2);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      font-weight: 800;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .brand .logo {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.22);
+      font-size: 13px;
+    }
+
+    .brand small {
+      display: block;
+      color: #a7f3d0;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .lecture-tabs {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 4px;
+      padding: 3px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 11px;
+      background: rgba(15,23,42,.22);
+    }
+
+    .lecture-tab {
+      border: 0;
+      background: transparent;
+      color: #c7d2fe;
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: .16s ease;
+    }
+
+    .lecture-tab:hover:not(.active) { background: rgba(255,255,255,.12); color: #fff; }
+    .lecture-tab.active { background: #fff; color: #3730a3; box-shadow: 0 2px 8px rgba(15,23,42,.18); }
+
+    .guide-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid rgba(255,255,255,.32);
+      background: linear-gradient(135deg, #0d9488, #4f46e5);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(15,23,42,.18);
+      transition: .16s ease;
+    }
+
+    .guide-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    .nav-center {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn, .menu-btn {
+      border: 1px solid rgba(255,255,255,.24);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .16s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover:not(:disabled), .menu-btn:hover { background: rgba(255,255,255,.22); }
+    .nav-btn:disabled { opacity: .38; cursor: not-allowed; }
+
+    .page-select {
+      max-width: 230px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.24);
+      background: #312e81;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .counter {
+      min-width: 86px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 800;
+      color: #e0e7ff;
+    }
+
+    .menu-btn { display: none; }
+
+    #progress {
+      position: fixed;
+      top: var(--nav-h);
+      left: 0;
+      height: 3px;
+      width: 0;
+      background: linear-gradient(90deg, #a7f3d0, #818cf8);
+      z-index: 101;
+      transition: width .22s ease;
+    }
+
+    /* ---------- 侧边目录 ---------- */
+    .sidebar {
+      position: fixed;
+      top: var(--nav-h);
+      bottom: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      z-index: 90;
+      overflow-y: auto;
+      padding: 18px 14px 28px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      transition: transform .25s ease;
+    }
+
+    .sidebar-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 6px 12px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-title button {
+      border: none;
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .toc { display: flex; flex-direction: column; gap: 2px; }
+
+    .toc a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      color: #475569;
+      text-decoration: none;
+      font-size: 12.5px;
+      line-height: 1.35;
+      transition: .15s ease;
+    }
+
+    .toc a:hover { background: var(--primary-soft); color: var(--primary); }
+    .toc a.active { background: var(--primary); color: #fff; font-weight: 700; }
+    .toc a .n { flex: 0 0 24px; color: #94a3b8; font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 800; }
+    .toc a.active .n { color: #c7d2fe; }
+
+    .sidebar-hint {
+      margin: 16px 8px 0;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    /* ---------- 主体 ---------- */
+    .app {
+      margin-left: var(--sidebar-w);
+      padding: calc(var(--nav-h) + 26px) 28px 70px;
+      transition: margin-left .25s ease;
+    }
+
+    body.sidebar-hidden .app { margin-left: 0; }
+    body.sidebar-hidden .sidebar { transform: translateX(-100%); }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: pageIn .28s ease;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-head {
+      position: relative;
+      padding: 26px 34px 22px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 88% 10%, rgba(45,212,191,.32), transparent 32%),
+        linear-gradient(135deg, #1e1b4b, #3730a3 70%, #0f766e 150%);
+    }
+
+    .page-no {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.2);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      color: #c7d2fe;
+    }
+
+    .page-head h1 {
+      margin: 12px 0 4px;
+      font-size: clamp(25px, 3.3vw, 38px);
+      line-height: 1.18;
+      letter-spacing: -.025em;
+    }
+
+    .orig-title {
+      margin: 0;
+      color: #a7f3d0;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .page-body { padding: 30px 34px 24px; }
+
+    .block-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 10px;
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .block-label::before {
+      content: "";
+      width: 22px;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--primary);
+    }
+
+    .lead { font-size: 15px; color: #475569; margin: 0 0 18px; }
+    p { margin: 9px 0; }
+    ul, ol { padding-left: 22px; margin: 9px 0; }
+    li { margin: 5px 0; }
+
+    h2 { font-size: 21px; margin: 26px 0 10px; padding-left: 11px; border-left: 4px solid var(--accent); }
+    h3 { font-size: 16px; margin: 20px 0 8px; color: #334155; }
+
+    code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+    p code, li code, td code, th code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      color: #b91c1c;
+      font-size: .9em;
+    }
+
+    .callout {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid;
+      font-size: 13.5px;
+    }
+    .callout p:first-child { margin-top: 0; }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout.info { background: var(--primary-soft); border-color: #c7d2fe; color: var(--primary-dark); }
+    .callout.tip { background: var(--accent-soft); border-color: #99f6e4; color: #115e59; }
+    .callout.warn { background: var(--warn-soft); border-color: #fde68a; color: var(--warn); }
+    .callout.danger { background: var(--danger-soft); border-color: #fecaca; color: #991b1b; }
+    .callout strong { display: inline-block; margin-right: 6px; }
+
+    .grid { display: grid; gap: 14px; }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+
+    .card {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+    }
+    .card h3, .card h4 { margin-top: 0; }
+    .card h4 { font-size: 14px; color: var(--primary); margin-bottom: 6px; }
+    .card p, .card ul { font-size: 13px; color: #475569; }
+    .card ul { padding-left: 18px; }
+
+    .step-card { position: relative; padding-left: 46px; }
+    .step-card .no {
+      position: absolute;
+      left: 13px;
+      top: 14px;
+      width: 23px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 7px; margin: 16px 0; }
+    .flow-node {
+      flex: 1 1 120px;
+      min-width: 105px;
+      padding: 12px 9px;
+      text-align: center;
+      border: 1px solid #c7d2fe;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #fff, var(--primary-soft));
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .flow-node small { display: block; margin-top: 3px; font-weight: 500; color: var(--muted); font-size: 11px; }
+    .flow-arrow { align-self: center; color: var(--primary); font-weight: 900; }
+
+    .code-wrap { position: relative; margin: 13px 0 17px; }
+    .code-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 10px 10px 0 0;
+      background: #1f2937;
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .copy-btn {
+      border: 1px solid #475569;
+      background: #334155;
+      color: #e2e8f0;
+      border-radius: 7px;
+      padding: 2px 9px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    .copy-btn:hover { background: var(--primary); border-color: var(--primary); }
+    .copy-btn.done { background: var(--accent); border-color: var(--accent); }
+
+    pre {
+      margin: 0;
+      padding: 15px 17px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 0 0 10px 10px;
+      overflow-x: auto;
+      font-size: 12.4px;
+      line-height: 1.6;
+      tab-size: 2;
+    }
+
+    .kw { color: #c4b5fd; }
+    .fn { color: #7dd3fc; }
+    .str { color: #86efac; }
+    .cm { color: #94a3b8; font-style: italic; }
+    .dir { color: #fda4af; }
+
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: #334155; font-weight: 800; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fafbff; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 900; white-space: nowrap; }
+    .badge.get { background: #dbeafe; color: #1d4ed8; }
+    .badge.post { background: #dcfce7; color: #15803d; }
+    .badge.put { background: #fef3c7; color: #b45309; }
+    .badge.delete { background: #fee2e2; color: #b91c1b; }
+
+    .tree {
+      padding: 15px 17px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-family: Consolas, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .tree b { color: #93c5fd; }
+    .tree i { color: #6ee7b7; font-style: normal; }
+
+    details { margin: 13px 0; padding: 11px 15px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcff; }
+    summary { cursor: pointer; font-weight: 800; color: var(--primary); font-size: 13.5px; }
+    details[open] summary { margin-bottom: 8px; }
+
+    /* 原页为截图时的模拟界面 */
+    .mock-browser {
+      border: 1px solid #cbd5e1;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #fff;
+      margin: 16px 0;
+    }
+    .mock-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: #e2e8f0; font-size: 11px; color: #475569; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #f87171; }
+    .dot:nth-child(2) { background: #fbbf24; }
+    .dot:nth-child(3) { background: #34d399; }
+    .mock-url { margin-left: 8px; padding: 2px 8px; border-radius: 6px; background: #fff; font-family: Consolas, monospace; }
+    .mock-body { padding: 18px; background: #f8fafc; }
+    .mock-cards { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+    .mock-card { border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; overflow: hidden; text-align: center; }
+    .mock-img { height: 72px; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 13px; }
+    .mock-card a { display: block; padding: 9px 4px; color: var(--primary); font-size: 12px; font-weight: 800; text-decoration: none; }
+    .mock-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
+    .mock-table th, .mock-table td { border: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; }
+    .mock-table th { background: #eef2ff; }
+    .mock-btn { display: inline-block; padding: 3px 9px; border-radius: 6px; background: var(--primary); color: #fff; font-size: 10px; font-weight: 800; }
+    .mock-btn.danger { background: var(--danger); }
+
+    .page-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 34px;
+      border-top: 1px solid var(--line);
+      background: #fbfcff;
+    }
+    .page-foot .mini { color: var(--muted); font-size: 11px; }
+    .page-foot .nav-group { display: flex; gap: 8px; }
+    .page-foot button {
+      border: 1px solid #c7d2fe;
+      background: #fff;
+      color: var(--primary);
+      border-radius: 9px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .page-foot button:hover:not(:disabled) { background: var(--primary-soft); }
+    .page-foot button:disabled { opacity: .4; cursor: not-allowed; }
+    .copyright { padding: 10px 34px 16px; text-align: center; color: #94a3b8; font-size: 10.5px; background: #fbfcff; }
+
+    @media (max-width: 1180px) {
+      .grid.cols-4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .grid.cols-3 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .mock-cards { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+
+    @media (max-width: 900px) {
+      .topbar { flex-wrap: wrap; height: auto; min-height: var(--nav-h); padding: 10px 14px; }
+      .brand small { display: none; }
+      .lecture-tabs { order: 1; }
+      .lecture-tab { padding: 5px 8px; font-size: 12px; }
+      .guide-btn { order: 2; }
+      .nav-center { width: 100%; margin-left: 0; order: 3; justify-content: space-between; }
+      .page-select { max-width: 170px; }
+      .menu-btn { display: inline-block; margin-left: auto; }
+      .sidebar { transform: translateX(-100%); box-shadow: 18px 0 50px rgba(15,23,42,.18); }
+      .sidebar.open { transform: translateX(0); }
+      .app { margin-left: 0; padding: calc(var(--nav-h) + 46px) 14px 50px; }
+      .page-head, .page-body, .page-foot, .copyright { padding-left: 20px; padding-right: 20px; }
+      .grid.cols-2, .grid.cols-3, .grid.cols-4 { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="lecture-tabs" id="lectureTabs" aria-label="讲座教材切换">
+      <button class="lecture-tab" data-lecture="l10">Lecture 10</button>
+      <button class="lecture-tab active" data-lecture="l11">Lecture 11</button>
+    </div>
+    <div class="brand">
+      <span class="logo" id="lectureLogo">L11</span>
+      <span id="lectureBrand">CSIS 3280 · Lecture 11<small>Laravel Framework · 逐页对照讲解</small></span>
+    </div>
+    <a class="guide-btn" href="term-project.html" title="打开 Term Project 完成指导书">Term Project ↗</a>
+    <div class="nav-center">
+      <button class="nav-btn" data-nav="prev">← 上一页</button>
+      <select class="page-select" id="pageSelect" aria-label="跳转到指定页"></select>
+      <span class="counter" id="counter">第 1 / 38 页</span>
+      <button class="nav-btn" data-nav="next">下一页 →</button>
+    </div>
+    <button class="menu-btn" id="menuBtn">☰ 目录</button>
+  </header>
+  <div id="progress"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-title"><span id="sidebarTitle">原教材目录 · 38 页</span><button id="closeSidebar">收起</button></div>
+    <nav class="toc" id="toc"></nav>
+    <div class="sidebar-hint" id="sidebarHint">点击目录跳页；键盘 ← / → 也可翻页。</div>
+  </aside>
+
+  <div class="app">
+    <main id="main">
+
+      <!-- ========== Lecture 10 · Laravel 部分：PDF p18–p47，共 30 页 ========== -->
+      <section class="page" data-lecture="l10" data-title="Laravel how to" hidden>
+        <div class="page-head"><span class="page-no">PAGE 01 / 30</span><h1>Laravel how to</h1><p class="orig-title">原 PDF 第 18 页：Laravel how to</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">本页给出学习 Laravel 的三个入口：官方文档、Laravel podcast，以及用于 Blade 模板样式的 Tailwind CSS 网站。</p>
+          <div class="grid cols-3">
+            <div class="card"><h4>Laravel documentation</h4><p>查框架概念、Artisan 命令、路由、Eloquent、Blade 的第一手资料。</p></div>
+            <div class="card"><h4>Laravel podcast</h4><p>通过音频材料熟悉 Laravel 生态与常见开发实践。</p></div>
+            <div class="card"><h4>Tailwind CSS website</h4><p>参考 Blade 模板里可能用到的 CSS 工具类与响应式布局。</p></div>
+          </div>
+          <div class="callout info"><strong>本部分范围</strong>从 PDF 第 18 页开始进入 Laravel 线，到第 47 页 References 结束。这里按原页顺序拆成 30 页；CH29 / Twig / PDO 的 Part A 不在这里展开。</div>
+          <div class="flow"><div class="flow-node">环境<small>PHP + zip</small></div><div class="flow-arrow">→</div><div class="flow-node">Composer<small>创建项目</small></div><div class="flow-arrow">→</div><div class="flow-node">View / Route / Controller<small>页面骨架</small></div><div class="flow-arrow">→</div><div class="flow-node">Database<small>Migration + Eloquent</small></div><div class="flow-arrow">→</div><div class="flow-node">Products<small>商品展示</small></div></div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="Intro to Laravel：启用 zip" hidden>
+        <div class="page-head"><span class="page-no">PAGE 02 / 30</span><h1>Intro to Laravel</h1><p class="orig-title">原 PDF 第 19 页：Intro to laravel</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">安装 Composer、创建 Laravel 项目之前，先确认 PHP 支持 <code>zip</code> 扩展。教材以 XAMPP 为例：打开 <code>C:\Xampp\php\php.ini</code>，取消目标行前面的分号，然后重启 XAMPP。</p>
+          <div class="code-wrap"><div class="code-label"><span>php.ini</span><button class="copy-btn">复制</button></div><pre><code>extension=zip</code></pre></div>
+          <div class="callout warn"><strong>易错点</strong>如果修改了 <code>php.ini</code> 却没有重启 XAMPP，Composer 仍可能看不到新启用的扩展。若前面本来是 <code>;extension=zip</code>，需要删除开头的 <code>;</code>。</div>
+          <div class="callout tip"><strong>为什么需要 zip</strong>Composer 安装依赖时会下载并解压压缩包；Laravel 项目骨架与 vendor 依赖都依赖这一步。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="Start composing our web!" hidden>
+        <div class="page-head"><span class="page-no">PAGE 03 / 30</span><h1>Start composing our web!</h1><p class="orig-title">原 PDF 第 20 页：Start composing our web!</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">本讲要做一个 online store 网站：Home、About、Product、Login、Admin panel；购物车等是后续扩展。当前阶段只规划 <code>User</code> 与 <code>Product</code> 两张表。</p>
+          <div class="table-wrap"><table><thead><tr><th>教材目标</th><th>本次 Laravel 线的落点</th></tr></thead><tbody><tr><td>Home / About</td><td>先用 Blade + Route + Controller 做动态页面</td></tr><tr><td>Product page</td><td>用 Migration 建 <code>products</code> 表，再用 Eloquent 取数</td></tr><tr><td>Login / Admin panel</td><td>本讲义后半部分的扩展方向，本快照不包含</td></tr><tr><td>User / Product 表</td><td>当前阶段先完成 Product；User 留给认证环节</td></tr></tbody></table></div>
+          <div class="code-wrap"><div class="code-label"><span>终端：检查 Composer 并创建 Laravel 12 项目</span><button class="copy-btn">复制</button></div><pre><code>composer --version
+composer create-project laravel/laravel:^12.0 onlineStore</code></pre></div>
+          <div class="callout info"><strong>教材原文要点</strong>先下载并安装 Composer、检查安装结果；再进入希望创建项目的目录，用上面的命令创建 <code>onlineStore</code>。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="PHP Laravel：目录结构" hidden>
+        <div class="page-head"><span class="page-no">PAGE 04 / 30</span><h1>PHP Laravel</h1><p class="orig-title">原 PDF 第 21 页：PHP Laravel</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">创建完成后会看到 Laravel 的目录结构。教材逐一解释了主要文件夹与配置文件的作用。</p>
+          <div class="tree">onlineStore/
+├── <b>app/</b>            应用主体：Console / Exceptions / Http / Models / Providers
+├── <b>bootstrap/</b>       框架启动与缓存
+├── <b>config/</b>          各项配置
+├── <b>database/</b>        migration / seeder / factory
+├── <b>public/</b>          入口 index.php 以及 img、js、css
+├── <b>resources/</b>       view、未编译的 css / js
+├── <b>routes/</b>          web.php、api.php 等路由定义
+├── <b>storage/</b>         编译后的 blade、session、日志、缓存
+├── <b>tests/</b>           测试文件
+├── <b>vendor/</b>          Composer 依赖
+├── <b>.env</b>             常见配置值（数据库、密钥等）
+└── <b>composer.json</b>     项目元数据与依赖声明</div>
+          <div class="table-wrap"><table><thead><tr><th>目录 / 文件</th><th>教材说明</th></tr></thead><tbody><tr><td><code>app/Http</code></td><td>Controller 等 HTTP 层代码</td></tr><tr><td><code>app/Models</code></td><td>数据库 Model</td></tr><tr><td><code>database</code></td><td>database migration files</td></tr><tr><td><code>Routes</code></td><td>应用的路由定义</td></tr><tr><td><code>.env</code></td><td>常见配置值</td></tr></tbody></table></div>
+          <div class="callout warn"><strong>原页小注</strong>教材把 Storage 描述为“blade templates (for view), session files, cache files”等；严格来说 Blade 源文件在 <code>resources/views</code>，<code>storage/framework/views</code> 里是编译缓存。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="Steps in creating Laravel application" hidden>
+        <div class="page-head"><span class="page-no">PAGE 05 / 30</span><h1>Steps in creating Laravel application</h1><p class="orig-title">原 PDF 第 22 页：Steps in creating Laravel application</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">可以从 Model、View 或 Controller 任意一处开始，但页面要真正工作，必须同步更新对应部分和 Route；Model 还要有 migration。</p>
+          <div class="grid cols-3">
+            <div class="step-card"><span class="no">1</span><h4>Create the new project</h4><p>用 Composer 创建 Laravel 12 项目。</p></div>
+            <div class="step-card"><span class="no">2</span><h4>Setup the View</h4><p>准备 layouts、home、product 等 Blade 模板。</p></div>
+            <div class="step-card"><span class="no">3</span><h4>Setup the Route</h4><p>把 URI 指向控制器方法并命名路由。</p></div>
+            <div class="step-card"><span class="no">4</span><h4>Setup the Controller</h4><p>组织请求处理逻辑，给 View 传 <code>$viewData</code>。</p></div>
+            <div class="step-card"><span class="no">5</span><h4>Configure the database</h4><p>在 <code>.env</code> 指定数据库名、用户和密码。</p></div>
+            <div class="step-card"><span class="no">6</span><h4>Database migration</h4><p>创建表结构，执行 <code>php artisan migrate</code>。</p></div>
+            <div class="step-card"><span class="no">7</span><h4>Use Eloquent Model</h4><p>用 ORM 代替手写 DAO；按需处理一对多关系。</p></div>
+            <div class="step-card"><span class="no">8</span><h4>Repeat 2 to 7</h4><p>按页面需求循环补充 View / Route / Controller / Model。</p></div>
+            <div class="step-card"><span class="no">9</span><h4>Make auth</h4><p>需要 session / authentication 时再加入认证。</p></div>
+          </div>
+          <div class="callout tip"><strong>本课主线</strong>先用第 2–4 步完成 Home / About，再用第 5–8 步完成 Products；认证与 Admin 是后续扩展。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="Initial steps：复制 starter 资源" hidden>
+        <div class="page-head"><span class="page-no">PAGE 06 / 30</span><h1>Initial steps</h1><p class="orig-title">原 PDF 第 23 页：Initial steps</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">先把提供的 <code>public</code> 与 <code>resources</code> 文件夹复制进新项目：<code>public</code> 包含自定义 CSS 和图片，<code>resources</code> 包含 layout 模板。</p>
+          <div class="tree">week10_starter/Laravel/static_pages/
+├── <b>public/</b>
+│   ├── css/app.css
+│   └── img/{game,safe,submarine}.png
+└── <b>resources/views/</b>
+    ├── home/{index,about}.blade.php
+    └── layouts/{app,footer}.blade.php</div>
+          <div class="callout info"><strong>工作区对应</strong>这些就是 <code>week10_starter/Laravel/static_pages</code> 的文件。复制到 Laravel 项目后，先得到静态骨架，后续再改成由 Controller 传值。</div>
+          <div class="callout warn"><strong>注意路径</strong>Blade 文件路径会影响 Route 里的视图名：<code>resources/views/home/index.blade.php</code> 对应 <code>view('home.index')</code>。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="Resource：Practical Laravel 对照" hidden>
+        <div class="page-head"><span class="page-no">PAGE 07 / 30</span><h1>Resource: Practical Laravel</h1><p class="orig-title">原 PDF 第 24 页：Resource</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">教材把 Laravel 的核心概念与前面课程学过的 DAO、页面类进行对照，帮助建立心智模型。</p>
+          <div class="table-wrap"><table><thead><tr><th>Laravel 概念</th><th>更接近前面的什么</th><th>本讲中的角色</th></tr></thead><tbody><tr><td>ORM / Eloquent</td><td>DAO</td><td>用类代表数据库表，<code>Product</code> 对应 <code>products</code></td></tr><tr><td>Controller</td><td>请求处理逻辑</td><td>把 Model 数据整理后交给 View</td></tr><tr><td>Route</td><td>入口分发</td><td>把 URI 映射到 Controller 方法</td></tr><tr><td>View / Blade</td><td>更强大的 <code>Page.class</code></td><td>模板继承、指令、输出数据</td></tr></tbody></table></div>
+          <div class="callout tip"><strong>教材强调</strong>Blade “much more advance than our Page.class”，但本质仍然是把展示层从业务逻辑里分离出来。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="The Blade template" hidden>
+        <div class="page-head"><span class="page-no">PAGE 08 / 30</span><h1>The Blade template</h1><p class="orig-title">原 PDF 第 25 页：The Blade template</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">Blade 是 Laravel 自带模板引擎。文件名以 <code>.blade.php</code> 结尾，通常放在 <code>resources/views</code>，把 HTML 与 Blade 指令混合使用。</p>
+          <ul><li>指令是常见 PHP 控制结构的快捷写法，例如条件判断、循环。</li><li>可以使用子模板 / 布局，把页头、导航、页脚抽出来复用。</li><li>View 代码尽量不出现原生 PHP 语法，便于其他语言工具理解。</li><li>Blade 提供 <code>@php</code> 可以写 PHP，但教材明确建议避免使用。</li></ul>
+          <div class="code-wrap"><div class="code-label"><span>常见写法</span><button class="copy-btn">复制</button></div><pre><code>@extends('layouts.app')
+@section('title', $viewData['title'])
+@section('content')
+  ...
+@endsection</code></pre></div>
+          <div class="callout info"><strong>输出语法</strong><code>{{ $value }}</code> 会经过 HTML 转义后输出，教材后续用它显示 Controller 传来的数据。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="layouts/app.blade.php" hidden>
+        <div class="page-head"><span class="page-no">PAGE 09 / 30</span><h1>The layout</h1><p class="orig-title">原 PDF 第 26 页：resources/views/layouts/app.blade.php</p></div>
+        <div class="page-body">
+          <div class="block-label">原页截图还原</div>
+          <p class="lead">布局模板引入 Bootstrap 与自定义 CSS，使用 <code>@yield</code> 作为子页面注入内容的标记，并用 <code>@include</code> 加入 footer。</p>
+          <div class="code-wrap"><div class="code-label"><span>layouts/app.blade.php（节选）</span><button class="copy-btn">复制</button></div><pre><code>&lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet"&gt;
+&lt;link href="{{ asset('/css/app.css') }}" rel="stylesheet"&gt;
+
+&lt;title&gt;@yield('title', 'Online Store')&lt;/title&gt;
+...
+&lt;nav class="navbar navbar-expand-lg navbar-dark bg-secondary py-4"&gt;
+  &lt;a class="navbar-brand" href="#"&gt;Online Store&lt;/a&gt;
+  &lt;a class="nav-link active" href="#"&gt;Home&lt;/a&gt;
+  &lt;a class="nav-link active" href="#"&gt;About&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;header class="masthead bg-primary text-white text-center py-4"&gt;
+  &lt;h2&gt;@yield('subtitle', 'A Laravel Online Store Demo')&lt;/h2&gt;
+&lt;/header&gt;
+
+&lt;div class="container my-4"&gt;
+  @yield('content')
+&lt;/div&gt;
+
+@include('layouts.footer')
+@yield('footer')</code></pre></div>
+          <div class="callout info"><strong>@yield 的两个参数</strong>第一个是标记名；第二个是子页面没有注入内容时的默认值。</div>
+          <div class="callout tip"><strong>asset()</strong><code>{{ asset('/css/app.css') }}</code> 会生成指向 <code>public/css/app.css</code> 的 URL。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="welcome.blade.php" hidden>
+        <div class="page-head"><span class="page-no">PAGE 10 / 30</span><h1>The View</h1><p class="orig-title">原 PDF 第 27 页：Modify resources/views/welcome.blade.php</p></div>
+        <div class="page-body">
+          <div class="block-label">原页截图还原</div>
+          <p class="lead">先改默认欢迎页，验证布局与 <code>@yield('title')</code> 是否生效，然后运行站点查看 Home 页面。</p>
+          <div class="code-wrap"><div class="code-label"><span>resources/views/welcome.blade.php</span><button class="copy-btn">复制</button></div><pre><code>@extends('layouts.app')
+@section('title','Home Page - Online Store')
+@section('content')
+&lt;div class="text-center"&gt;
+  Welcome to my Online Store
+&lt;/div&gt;
+@endsection</code></pre></div>
+          <div class="mock-browser"><div class="mock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="mock-url">localhost:8000</span></div><div class="mock-body"><h3 style="margin:0 0 12px">A Laravel Online Store</h3><p style="margin:0">Welcome to the application</p></div></div>
+          <div class="callout tip"><strong>截图对应</strong>教材浏览器图显示标题 “Home Page - Online Store”、绿色导航条、蓝绿色副标题区和欢迎文字。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="The View：自定义 CSS 与 footer" hidden>
+        <div class="page-head"><span class="page-no">PAGE 11 / 30</span><h1>The View</h1><p class="orig-title">原 PDF 第 28 页：Custom CSS + footer Blade</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">在 <code>public/css/app.css</code> 写自定义样式覆盖 Bootstrap，把 CSS 链接加入页面，并创建独立的 footer Blade 布局。</p>
+          <div class="code-wrap"><div class="code-label"><span>public/css/app.css</span><button class="copy-btn">复制</button></div><pre><code>.bg-secondary { background-color: #2c3e50 !important; }
+.copyright { background-color: #1a252f; }
+.bg-primary { background-color: #1abc9c !important; }
+nav { font-weight: 700; }
+.img-card { height: 18vw; object-fit: cover; }</code></pre></div>
+          <div class="code-wrap"><div class="code-label"><span>resources/views/layouts/footer.blade.php</span><button class="copy-btn">复制</button></div><pre><code>@section('footer')
+&lt;div class="copyright py-4 text-center text-white"&gt;
+  &lt;div class="container"&gt;
+    &lt;small&gt;
+      This demo is developed based on the textbook
+      by &lt;em&gt;Daniel Correa&lt;/em&gt; and &lt;em&gt;Paola Vallejo&lt;/em&gt;
+    &lt;/small&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+@endsection</code></pre></div>
+          <div class="callout info"><strong>教材注释</strong><code>css/app.css</code> 位于 public 文件夹，浏览器路径是 <code>http://127.0.0.1:8000/css/app.css</code>；Blade 里的 <code>{{ }}</code> 用于显示数据或调用 Laravel helper。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="home/index.blade.php" hidden>
+        <div class="page-head"><span class="page-no">PAGE 12 / 30</span><h1>The View</h1><p class="orig-title">原 PDF 第 29 页：resources/views/home/index.blade.php</p></div>
+        <div class="page-body">
+          <div class="block-label">原页截图还原</div>
+          <p class="lead">创建 <code>resources/views/home/index.blade.php</code>。教材特别提醒：所有 view 文件的路径很重要，后续 Route 会按点号语法引用它。</p>
+          <div class="code-wrap"><div class="code-label"><span>home/index.blade.php</span><button class="copy-btn">复制</button></div><pre><code>@extends('layouts.app')
+@section('title', $viewData["title"])
+@section('content')
+&lt;div class="row"&gt;
+  &lt;div class="col-md-6 col-lg-4 mb-2"&gt;
+    &lt;img src="{{ asset('/img/game.png') }}" class="img-fluid rounded"&gt;
+  &lt;/div&gt;
+  &lt;div class="col-md-6 col-lg-4 mb-2"&gt;
+    &lt;img src="{{ asset('/img/safe.png') }}" class="img-fluid rounded"&gt;
+  &lt;/div&gt;
+  &lt;div class="col-md-6 col-lg-4 mb-2"&gt;
+    &lt;img src="{{ asset('/img/submarine.png') }}" class="img-fluid rounded"&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+@endsection</code></pre></div>
+          <div class="callout tip"><strong>两个关键点</strong>① <code>$viewData["title"]</code> 由 Controller 传入；② <code>asset('/img/game.png')</code> 从 public 目录取图片。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="home/about.blade.php" hidden>
+        <div class="page-head"><span class="page-no">PAGE 13 / 30</span><h1>The View</h1><p class="orig-title">原 PDF 第 30 页：resources/views/home/about.blade.php</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">在 home 文件夹创建 <code>about.blade.php</code>。教材先用截图说明“可以顶部写多个变量”，随后建议改用单一数组变量传值。</p>
+          <div class="code-wrap"><div class="code-label"><span>截图中的简化写法</span><button class="copy-btn">复制</button></div><pre><code>@extends('layouts.app')
+@section('title', $title)
+@section('subtitle', $subtitle)
+@section('content')
+  &lt;p class="lead"&gt;{{ $description }}&lt;/p&gt;
+  &lt;p class="lead"&gt;{{ $author }}&lt;/p&gt;
+@endsection</code></pre></div>
+          <div class="code-wrap"><div class="code-label"><span>推荐：统一用 $viewData 数组</span><button class="copy-btn">复制</button></div><pre><code>@extends('layouts.app')
+@section('title', $viewData["title"])
+@section('subtitle', $viewData["subtitle"])
+@section('content')
+&lt;div class="container"&gt;
+  &lt;div class="row"&gt;
+    &lt;div class="col-lg-4 ms-auto"&gt;
+      &lt;p class="lead"&gt;{{ $viewData["description"] }}&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class="col-lg-4 ms-auto"&gt;
+      &lt;p class="lead"&gt;{{ $viewData["author"] }}&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+@endsection</code></pre></div>
+          <div class="callout warn"><strong>教材建议</strong><code>You can use something like at the top. But it is better to use a single variable (array)</code> —— 后续 Controller 也按这个约定组织数据。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="The Route" hidden>
+        <div class="page-head"><span class="page-no">PAGE 14 / 30</span><h1>The Route</h1><p class="orig-title">原 PDF 第 31 页：The Route</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">Laravel 路由接收 URI 与 closure；路由定义在 <code>routes</code> 目录里，<code>web.php</code> 给 Web 界面用，<code>api.php</code> 给 API 用。</p>
+          <div class="code-wrap"><div class="code-label"><span>routes/web.php</span><button class="copy-btn">复制</button></div><pre><code>// home
+Route::get('/', 'App\Http\Controllers\HomeController@index')-&gt;name("home.index");
+Route::get('/about', 'App\Http\Controllers\HomeController@about')-&gt;name("home.about");</code></pre></div>
+          <div class="callout info"><strong>原页批注</strong><code>/about</code> URI 连接到稍后创建的 <code>HomeController</code> 的 <code>about</code> 方法；链式调用 <code>name()</code> 给路由自定义名称。</div>
+          <div class="callout tip"><strong>closure 是什么</strong>可以当作对象传递、赋值给变量、作为参数传给其他函数或方法的匿名函数。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="导航栏改用 route()" hidden>
+        <div class="page-head"><span class="page-no">PAGE 15 / 30</span><h1>The Route</h1><p class="orig-title">原 PDF 第 32 页：Update the navigation bar to use the Route</p></div>
+        <div class="page-body">
+          <div class="block-label">原页截图还原</div>
+          <p class="lead">把 layout 导航里的 <code>href="#"</code> 改成 <code>route('home.index')</code> 与 <code>route('home.about')</code>，链接由命名路由生成。</p>
+          <div class="code-wrap"><div class="code-label"><span>layouts/app.blade.php 导航区</span><button class="copy-btn">复制</button></div><pre><code>&lt;div class="navbar-nav ms-auto"&gt;
+  &lt;a class="nav-link active" href="{{ route('home.index') }}"&gt;Home&lt;/a&gt;
+  &lt;a class="nav-link active" href="{{ route('home.about') }}"&gt;About&lt;/a&gt;
+&lt;/div&gt;</code></pre></div>
+          <div class="callout tip"><strong>好处</strong>路由生成 URL，避免把路径硬编码在 Blade 里；以后修改 URI，只需改 <code>web.php</code>。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="创建 HomeController" hidden>
+        <div class="page-head"><span class="page-no">PAGE 16 / 30</span><h1>The Controller</h1><p class="orig-title">原 PDF 第 33 页：Create app/Http/Controllers/HomeController.php</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">不能把所有逻辑都放在 Route 里。Controller 类可以把相关的请求处理逻辑组织在一起。</p>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:Controller HomeController</code></pre></div>
+          <div class="tree">INFO  Controller [D:\temp\F2026\CSIS3280\onlineStore\app\Http\Controllers\HomeController.php] created successfully.</div>
+          <div class="callout info"><strong>教材原话</strong><code>Controllers can group related request handling logic into a single class.</code></div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="编辑 HomeController" hidden>
+        <div class="page-head"><span class="page-no">PAGE 17 / 30</span><h1>The Controller</h1><p class="orig-title">原 PDF 第 34 页：Edit app/Http/Controllers/HomeController.php</p></div>
+        <div class="page-body">
+          <div class="block-label">原页截图还原</div>
+          <p class="lead"><code>index()</code> 渲染 <code>home.index</code> 并传标题；<code>about()</code> 渲染 <code>home.about</code> 并传 title / subtitle / description / author。</p>
+          <div class="code-wrap"><div class="code-label"><span>HomeController.php</span><button class="copy-btn">复制</button></div><pre><code>&lt;?php
+namespace App\Http\Controllers;
+
+class HomeController extends Controller
+{
+  public function index(){
+    $viewData = [];
+    $viewData['title'] = 'Home Page - CSIS 3280 Online Store Demo';
+    return view('home.index')-&gt;with('viewData', $viewData);
+  }
+
+  public function about(){
+    $viewData = [];
+    $viewData['title'] = 'About Us - CSIS 3280 Online Store Demo';
+    $viewData['subtitle'] = 'About Us';
+    $viewData['description'] = 'This is the about page of our online store';
+    $viewData['author'] = 'Bambang Sarif';
+    return view('home.about')-&gt;with('viewData', $viewData);
+  }
+}</code></pre></div>
+          <div class="callout tip"><strong>截图批注</strong>index route of the HomeController；view 对应 <code>resources/views/home/index.blade.php</code>；<code>with()</code> 负责把数据送到 View。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="运行 php artisan serve" hidden>
+        <div class="page-head"><span class="page-no">PAGE 18 / 30</span><h1>运行与检查 Home / About</h1><p class="orig-title">原 PDF 第 35 页：Run php artisan serve</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">启动 Laravel 开发服务器，然后分别检查首页和 About 页面。</p>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan serve</code></pre></div>
+          <div class="grid cols-2">
+            <div class="card"><h4>首页 /</h4><p>标题为 Home Page - CSIS 3280 Online Store Demo；显示 game、safe、submarine 三张图片。</p></div>
+            <div class="card"><h4>About /about</h4><p>副标题 About Us；显示 description 与 author，数据来自 <code>HomeController@about</code>。</p></div>
+          </div>
+          <div class="callout info"><strong>本阶段成果</strong>Home / About 已经从静态 Blade 变成“Route → Controller → View”的动态页面。接下来才进入数据库与 Product 页面。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="Configure the database" hidden>
+        <div class="page-head"><span class="page-no">PAGE 19 / 30</span><h1>Configure the database</h1><p class="orig-title">原 PDF 第 36 页：Configure the database</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">Laravel 支持 MySQL、MariaDB、PostgreSQL、SQLite、SQL Server。教材先查看 <code>config/database.php</code> 的默认连接与 mysql 驱动，再在 <code>.env</code> 里配置数据库。</p>
+          <div class="code-wrap"><div class="code-label"><span>.env（教材截图）</span><button class="copy-btn">复制</button></div><pre><code>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=online_store
+DB_USERNAME=root
+DB_PASSWORD=</code></pre></div>
+          <div class="callout warn"><strong>快照差异</strong>教材这一步把默认 SQLite 改成 MySQL；但保存下来的 <code>week10_demo/onlineStore/.env</code> 仍是 <code>DB_CONNECTION=sqlite</code>。这说明 demo 快照停在 Home / About 阶段，没有保留后续数据库配置。</div>
+          <div class="callout tip"><strong>PDO</strong>教材提醒在 <code>config/database.php</code> 里能看到 mysql 驱动使用 PDO，这与前面课程学过的 PDO prepared statement 相呼应。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="Database Migration：概念与生成" hidden>
+        <div class="page-head"><span class="page-no">PAGE 20 / 30</span><h1>Database Migration</h1><p class="orig-title">原 PDF 第 37 页：Database Migration</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">Migration 用来创建、修改和共享数据库 schema；配合 Schema builder 建表，也相当于数据库结构的版本控制，可以在不同系统上重建。</p>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:migration create_products_table</code></pre></div>
+          <div class="tree">database/
+└── migrations/
+    ├── 0001_01_01_000000_create_users_table.php
+    ├── 0001_01_01_000001_create_cache_table.php
+    ├── 0001_01_01_000002_create_jobs_table.php
+    └── <i>2026_11_22_093102_create_products_table.php</i></div>
+          <div class="callout warn"><strong>原页文字小矛盾</strong>幻灯片正文写的是 “create a task related with our courses table”，但命令截图和实际文件是 <code>create_products_table</code>；本讲按截图和项目代码采用 products。</div>
+          <div class="callout info"><strong>下一步</strong>打开新生成的 migration，在 <code>up()</code> 中定义字段，在 <code>down()</code> 中定义回滚。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="Migration：编写 up / down" hidden>
+        <div class="page-head"><span class="page-no">PAGE 21 / 30</span><h1>Database Migration</h1><p class="orig-title">原 PDF 第 38 页：Edit the up function</p></div>
+        <div class="page-body">
+          <div class="block-label">原页截图还原</div>
+          <p class="lead">Migration 类有 <code>up()</code> 与 <code>down()</code>：前者加表、列、索引，后者撤销这些操作。教材在 <code>create_products_table.php</code> 的 <code>up()</code> 中写字段。</p>
+          <div class="code-wrap"><div class="code-label"><span>database/migrations/*_create_products_table.php</span><button class="copy-btn">复制</button></div><pre><code>public function up(): void
+{
+  Schema::create('products', function (Blueprint $table) {
+    $table-&gt;id();
+    $table-&gt;string('name');
+    $table-&gt;text('description');
+    $table-&gt;string('image');
+    $table-&gt;integer('price');
+    $table-&gt;timestamps();
+  });
+}
+
+public function down(): void
+{
+  Schema::dropIfExists('products');
+}</code></pre></div>
+          <div class="callout tip"><strong>表名用复数</strong>Laravel 建议表名用复数 <code>products</code>，这与 Eloquent 的约定相关。</div>
+          <div class="callout warn"><strong>必须有 timestamps</strong><code>$table-&gt;timestamps()</code> 会生成 <code>created_at</code> 与 <code>updated_at</code>，所有 Laravel 表都需要这两列。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="执行 migrate 并检查结果" hidden>
+        <div class="page-head"><span class="page-no">PAGE 22 / 30</span><h1>Database Migration</h1><p class="orig-title">原 PDF 第 39 页：php artisan migrate</p></div>
+        <div class="page-body">
+          <div class="block-label">原页截图还原</div>
+          <p class="lead">先用命令行创建数据库 <code>online_store</code>，再执行迁移；检查数据库时能看到users、cache、jobs 与新创建的 products 表。</p>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan migrate</code></pre></div>
+          <div class="tree">INFO  Preparing database.
+Creating migration table ........................................
+INFO  Running migrations.
+
+  0001_01_01_000000_create_users_table ............................
+  0001_01_01_000001_create_cache_table ............................
+  0001_01_01_000002_create_jobs_table ..............................
+  <i>2026_11_22_093102_create_products_table</i> ......................</div>
+          <div class="callout info"><strong>检查点</strong>products 表应包含 <code>id / name / description / image / price / created_at / updated_at</code>。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="导入 online_store.sql" hidden>
+        <div class="page-head"><span class="page-no">PAGE 23 / 30</span><h1>Database Migration</h1><p class="orig-title">原 PDF 第 40 页：Insert records from the provided sql file</p></div>
+        <div class="page-body">
+          <div class="block-label">原页截图还原</div>
+          <p class="lead">用 MariaDB 命令行进入 <code>online_store</code> 库，执行提供的 SQL 文件插入初始产品记录。</p>
+          <div class="code-wrap"><div class="code-label"><span>MariaDB 命令行</span><button class="copy-btn">复制</button></div><pre><code>USE online_store;
+SOURCE d:\temp\F2026\CSIS3280\starter\online_store.sql;</code></pre></div>
+          <div class="code-wrap"><div class="code-label"><span>online_store.sql（节选）</span><button class="copy-btn">复制</button></div><pre><code>INSERT INTO products (id, name, description, image, price, created_at, updated_at)
+VALUES (NULL, 'TV', 'Best TV', 'game.png', '1000', '2021-10-01 00:00:00', '2021-10-01 00:00:00');
+
+INSERT INTO products (id, name, description, image, price, created_at, updated_at)
+VALUES (NULL, 'iPhone', 'Best iPhone', 'safe.png', '999', '2021-10-01 00:00:00', '2021-10-01 00:00:00');</code></pre></div>
+          <div class="callout info"><strong>四条记录</strong>TV、iPhone、Chromecast、Glasses。教材截图显示每条 INSERT 都返回 Query OK。</div>
+          <div class="callout warn"><strong>命令细节</strong>在 MariaDB 里用 <code>SOURCE</code> 时，教材截图中的路径后没有额外的 SQL 分号；在普通 SQL 文件里每条 INSERT 以 <code>;</code> 结束。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="The (Product) Model" hidden>
+        <div class="page-head"><span class="page-no">PAGE 24 / 30</span><h1>The (Product) Model</h1><p class="orig-title">原 PDF 第 41 页：Eloquent Model</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">Eloquent 是 Laravel 的 ORM。每张表对应一个 Model；它类似前面课程中的 class + DAO，但提供了大量内置方法与属性。</p>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:model Product</code></pre></div>
+          <div class="table-wrap"><table><thead><tr><th>Eloquent 方法</th><th>作用</th></tr></thead><tbody><tr><td><code>Product::all()</code></td><td>取出所有 product 记录</td></tr><tr><td><code>Product::find(1)</code></td><td>取 id 为 1 的记录</td></tr><tr><td><code>Product::findOrFail(1)</code></td><td>类似 find，但找不到时抛异常</td></tr><tr><td><code>Product::create(['name' =&gt; 'TV', ...])</code></td><td>新增记录，id 自动生成</td></tr><tr><td><code>Product::destroy(1)</code></td><td>删除 id 为 1 的记录</td></tr></tbody></table></div>
+          <div class="callout tip"><strong>约定</strong>默认主键列名是 <code>id</code>；<code>Product</code> 模型对应复数表 <code>products</code>；<code>created_at</code> / <code>updated_at</code> 来自 migration 的 <code>timestamps()</code>。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="Product 的 getter / setter" hidden>
+        <div class="page-head"><span class="page-no">PAGE 25 / 30</span><h1>The (Product) Model</h1><p class="orig-title">原 PDF 第 42 页：Modify app/Models/Product.php</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">可以直接用对象属性或数组形式访问字段，但教材认为这会让 View / Controller 复杂化，因此用 getter / setter 包起来，并用提供的 <code>Product.php</code> 覆盖生成文件。</p>
+          <div class="code-wrap"><div class="code-label"><span>app/Models/Product.php（节选）</span><button class="copy-btn">复制</button></div><pre><code>&lt;?php
+namespace App\Models;
+
+//use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Product extends Model
+{
+  //use HasFactory;
+
+  public function getId()
+  {
+    return $this-&gt;attributes['id'];
+  }
+  public function setId($id)
+  {
+    $this-&gt;attributes['id'] = $id;
+  }
+
+  public function getName()
+  {
+    return $this-&gt;attributes['name'];
+  }
+  public function setName($name)
+  {
+    $this-&gt;attributes['name'] = $name;
+  }
+
+  // description / image / price / created_at / updated_at 同样处理
+}</code></pre></div>
+          <div class="callout warn"><strong>教材批注</strong>HasFactory 是有用的 trait，但本讲不用；把 <code>use HasFactory</code> 的导入和类内引用注释掉。</div>
+          <div class="callout info"><strong>属性清单</strong>id、name、description、image、price、created_at、updated_at。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="ProductController" hidden>
+        <div class="page-head"><span class="page-no">PAGE 26 / 30</span><h1>The Product's Controller</h1><p class="orig-title">原 PDF 第 43 页：Create and edit ProductController.php</p></div>
+        <div class="page-body">
+          <div class="block-label">原页截图还原</div>
+          <p class="lead">创建 <code>ProductController</code>，导入 <code>Product</code> 模型；<code>index()</code> 显示全部商品，<code>show($id)</code> 显示单个商品。</p>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:Controller ProductController</code></pre></div>
+          <div class="code-wrap"><div class="code-label"><span>app/Http/Controllers/ProductController.php</span><button class="copy-btn">复制</button></div><pre><code>&lt;?php
+namespace App\Http\Controllers;
+
+use App\Models\Product;
+use Illuminate\Http\Request;
+
+class ProductController extends Controller
+{
+  public function index(){
+    $viewData =[];
+    $viewData["title"] = 'Products - CSIS 3280 Online Store Demo';
+    $viewData["subtitle"] = 'List of Products - CSIS 3280 Online Store Demo';
+    $viewData["products"] = Product::all();
+    return view('product.index')-&gt;with("viewData", $viewData);
+  }
+
+  public function show($id){
+    $product = Product::findOrFail($id);
+    $viewData["title"] = $product-&gt;getName() . " - CSIS 3280 Online Store Demo";
+    $viewData["subtitle"] = $product-&gt;getName() . " - CSIS 3280 Online Store Demo";
+    $viewData["product"] = $product;
+    return view('product.show')-&gt;with("viewData", $viewData);
+  }
+}</code></pre></div>
+          <div class="callout tip"><strong>截图批注</strong>Use the Product model；Handle the route (that we will add)；Display all products；Display one product。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="商品路由与列表视图" hidden>
+        <div class="page-head"><span class="page-no">PAGE 27 / 30</span><h1>The Product's Route and View(s)</h1><p class="orig-title">原 PDF 第 44 页：Route + product/index.blade.php</p></div>
+        <div class="page-body">
+          <div class="block-label">原页截图还原</div>
+          <p class="lead">在 <code>web.php</code> 增加两条商品路由，并创建 <code>resources/views/product/index.blade.php</code> 用 <code>@foreach</code> 遍历商品。</p>
+          <div class="code-wrap"><div class="code-label"><span>routes/web.php 新增</span><button class="copy-btn">复制</button></div><pre><code>// product
+Route::get('/products', 'App\Http\Controllers\ProductController@index')-&gt;name("product.index");
+Route::get('/products/{id}', 'App\Http\Controllers\ProductController@show')-&gt;name("product.show");</code></pre></div>
+          <div class="code-wrap"><div class="code-label"><span>product/index.blade.php</span><button class="copy-btn">复制</button></div><pre><code>@extends('layouts.app')
+@section('title', $viewData["title"])
+@section('subtitle', $viewData["subtitle"])
+@section('content')
+&lt;div class="row"&gt;
+  @foreach ($viewData["products"] as $product)
+  &lt;div class="col-md-4 col-lg-3 mb-2"&gt;
+    &lt;div class="card"&gt;
+      &lt;img src="{{ asset('/img/'.$product-&gt;getImage()) }}" class="card-img-top img-card"&gt;
+      &lt;div class="card-body text-center"&gt;
+        &lt;a href="{{ route('product.show', ['id'=&gt; $product-&gt;getId()]) }}"
+          class="btn bg-primary text-white"&gt;{{ $product-&gt;getName() }}&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  @endforeach
+&lt;/div&gt;
+@endsection</code></pre></div>
+          <div class="callout info"><strong>原页批注</strong>The Blade directive <code>foreach</code> allows us to iterate an array；每个商品卡片链接到 <code>product.show</code>。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="商品详情视图与导航" hidden>
+        <div class="page-head"><span class="page-no">PAGE 28 / 30</span><h1>The Product's Route and View(s)</h1><p class="orig-title">原 PDF 第 45 页：show.blade.php + navigation bar</p></div>
+        <div class="page-body">
+          <div class="block-label">原页截图还原</div>
+          <p class="lead">添加 <code>product/show.blade.php</code> 显示单件商品，并在 <code>layouts/app.blade.php</code> 的导航栏加入 Products 链接。</p>
+          <div class="code-wrap"><div class="code-label"><span>product/show.blade.php</span><button class="copy-btn">复制</button></div><pre><code>@extends('layouts.app')
+@section('title', $viewData["title"])
+@section('subtitle', $viewData["subtitle"])
+@section('content')
+&lt;div class="card mb-3"&gt;
+  &lt;div class="row g-0"&gt;
+    &lt;div class="col-md-4"&gt;
+      &lt;img src="{{ asset('/img/'.$viewData['product']-&gt;getImage()) }}"
+        class="img-fluid rounded-start"&gt;
+    &lt;/div&gt;
+    &lt;div class="col-md-8"&gt;
+      &lt;div class="card-body"&gt;
+        &lt;h5 class="card-title"&gt;
+          {{ $viewData["product"]-&gt;getName() }} (${{ $viewData["product"]-&gt;getPrice() }})
+        &lt;/h5&gt;
+        &lt;p class="card-text"&gt;{{ $viewData["product"]-&gt;getDescription() }}&lt;/p&gt;
+        &lt;p class="card-text"&gt;&lt;small class="text-muted"&gt;Add to Cart&lt;/small&gt;&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+@endsection</code></pre></div>
+          <div class="code-wrap"><div class="code-label"><span>layouts/app.blade.php 导航新增</span><button class="copy-btn">复制</button></div><pre><code>&lt;a class="nav-link active" href="{{ route('product.index') }}"&gt;Products&lt;/a&gt;</code></pre></div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="Products page" hidden>
+        <div class="page-head"><span class="page-no">PAGE 29 / 30</span><h1>Products page</h1><p class="orig-title">原 PDF 第 46 页：Products page</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">这一页展示最终的商品列表页：导航栏包含 Home / About / Products，主体以卡片网格显示商品。</p>
+          <div class="mock-browser"><div class="mock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="mock-url">localhost:8000/products</span></div><div class="mock-body"><h3 style="margin:0 0 12px">List of Products - CSIS 3280 Online Store Demo</h3><div class="mock-cards"><div class="mock-card"><div class="mock-img" style="background:#1abc9c">TV</div><a href="#">TV</a></div><div class="mock-card"><div class="mock-img" style="background:#2c3e50">iPhone</div><a href="#">iPhone</a></div><div class="mock-card"><div class="mock-img" style="background:#4f46e5">Chromecast</div><a href="#">Chromecast</a></div><div class="mock-card"><div class="mock-img" style="background:#0d9488">Glasses</div><a href="#">Glasses</a></div></div></div></div>
+          <div class="grid cols-2"><div class="card"><h4>列表页</h4><p><code>GET /products</code> → <code>ProductController@index</code> → <code>Product::all()</code> → <code>product.index</code></p></div><div class="card"><h4>详情页</h4><p><code>GET /products/{id}</code> → <code>ProductController@show</code> → <code>findOrFail($id)</code> → <code>product.show</code></p></div></div>
+          <div class="callout tip"><strong>本阶段结果</strong>教材 Laravel 线在这里完成前台商品展示。Lecture 11 会继续沿用这个 onlineStore 项目，扩展到更完整的后台 CRUD。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="l10" data-title="References" hidden>
+        <div class="page-head"><span class="page-no">PAGE 30 / 30</span><h1>References</h1><p class="orig-title">原 PDF 第 47 页：References</p></div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <ul><li>Practical Laravel textbook</li><li><code>https://laravel.com/docs/9.x/</code></li><li><code>https://getcomposer.org/download/</code></li><li><code>https://nodejs.org/en/download/</code></li></ul>
+          <div class="callout info"><strong>版本说明</strong>References 里是 Laravel 9 文档链接；工作区的 <code>week10_demo/onlineStore</code> 与 <code>week11_demo</code> 的 <code>composer.json</code> 要求 Laravel <code>^12.0</code>，学习命令时以项目实际版本为准。</div>
+          <h2>Lecture 10 Laravel 部分完整链路</h2>
+          <div class="flow"><div class="flow-node">启用 zip<small>php.ini</small></div><div class="flow-arrow">→</div><div class="flow-node">Composer<small>创建 onlineStore</small></div><div class="flow-arrow">→</div><div class="flow-node">View<small>layout / home / about</small></div><div class="flow-arrow">→</div><div class="flow-node">Route + Controller<small>传 $viewData</small></div><div class="flow-arrow">→</div><div class="flow-node">DB + Migration<small>products 表</small></div><div class="flow-arrow">→</div><div class="flow-node">Eloquent + Product<small>列表 / 详情</small></div></div>
+          <div class="callout warn"><strong> demo 快照边界</strong>保存下来的 <code>week10_demo/onlineStore</code> 只做到了 Home / About；本页之前的 Migration、SQL、Product、Controller、商品视图是讲义演示过但 demo 快照没有保存的后续步骤。</div>
+        </div>
+      </section>
+
+      <!-- ========== 第 1 页 ========== -->
+      <section class="page" data-title="CSIS 3280: Lecture 11" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 01 / 38</span>
+          <h1>CSIS 3280: Lecture 11</h1>
+          <p class="orig-title">原教材标题：CSIS 3280: Lecture 11</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">封面页只有课程与讲座编号。本讲主题是 <strong>Laravel Framework</strong>，即 PHP 生态中常用的全栈 Web 框架。</p>
+          <div class="callout info"><strong>如何使用本讲义</strong>本页严格按原 PDF 顺序拆成 38 页。顶部有固定导航栏，左侧是 38 页目录；点击“上一页 / 下一页”、页码下拉框或左侧目录即可跳转。</div>
+          <div class="flow">
+            <div class="flow-node">Migration<small>建表</small></div><div class="flow-arrow">→</div>
+            <div class="flow-node">Model<small>Eloquent</small></div><div class="flow-arrow">→</div>
+            <div class="flow-node">Controller<small>业务逻辑</small></div><div class="flow-arrow">→</div>
+            <div class="flow-node">View<small>Blade</small></div><div class="flow-arrow">→</div>
+            <div class="flow-node">Route<small>连接一切</small></div>
+          </div>
+        </div>
+        <div class="page-foot">
+          <span class="mini">Lecture 11 · 封面</span>
+          <div class="nav-group"><button data-nav="prev" disabled>← 上一页</button><button data-nav="next">下一页 →</button></div>
+        </div>
+        <div class="copyright">© Copyright Bambang, and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 2 页 ========== -->
+      <section class="page" data-title="FINAL EXAM" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 02 / 38</span>
+          <h1>FINAL EXAM</h1>
+          <p class="orig-title">原教材标题：FINAL EXAM</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <table>
+            <tbody>
+              <tr><th>Venue / Time</th><td>Friday, December 18th, 2026, at 15:30 PM @ N6107；150 minutes。</td></tr>
+              <tr><th>身份</th><td>Bring your student ID card（须带学生证）。</td></tr>
+              <tr><th>范围</th><td>All Materials covered；原页提示重点在 Midterm 之后（Classification, Clustering）相关内容。</td></tr>
+              <tr><th>考场规则</th><td>考试期间保持安静；考试时间内不允许如厕。</td></tr>
+              <tr><th>题目</th><td>试卷即发即做，需自行理解并判断如何解题。</td></tr>
+              <tr><th>提交</th><td>在截止前提交正确文件是学生自己的责任。</td></tr>
+            </tbody>
+          </table>
+          <div class="callout warn"><strong>说明</strong>以上为该页原文整理。本讲义主体仍按原教材后续 36 页讲解 Laravel。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 考试通知</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang, and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 3 页 ========== -->
+      <section class="page" data-title="PHP Laravel" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 03 / 38</span>
+          <h1>PHP Laravel</h1>
+          <p class="orig-title">原教材标题：PHP Laravel</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">这一页是章节分隔页，从本页开始进入 Laravel 主体。后续所有操作都围绕一个名为 <code>onlineStore</code> 的在线商店示例展开。</p>
+          <div class="callout tip"><strong>本课主线</strong>先搭好数据库与 Migration，再用 Eloquent 模型操作数据，再由 Controller 取数交给 Blade View，最后补齐 Admin 后台 CRUD。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 章节分隔</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 4 页 ========== -->
+      <section class="page" data-title="Steps in creating Laravel application" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 04 / 38</span>
+          <h1>Steps in creating Laravel application</h1>
+          <p class="orig-title">原教材标题：Steps in creating Laravel application</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>可以从 Model、View 或 Controller 任意一处开始，但必须同步更新相关部分并加上 Route；如果涉及模型，还要写数据库迁移。</p>
+          <div class="grid cols-3">
+            <div class="card step-card"><span class="no">1</span><h4>创建项目</h4><p>创建新的 Laravel 项目。</p></div>
+            <div class="card step-card"><span class="no">2</span><h4>Setup the View</h4><p>编写 Blade 模板。</p></div>
+            <div class="card step-card"><span class="no">3</span><h4>Setup the Route</h4><p>在 <code>web.php</code> 绑定 URL。</p></div>
+            <div class="card step-card"><span class="no">4</span><h4>Setup the Controller</h4><p>实现控制器方法。</p></div>
+            <div class="card step-card"><span class="no">5</span><h4>配置数据库</h4><p>主要修改 <code>.env</code>。</p></div>
+            <div class="card step-card"><span class="no">6</span><h4>Database migration</h4><p>生成并执行迁移。</p></div>
+            <div class="card step-card"><span class="no">7</span><h4>Eloquent Model</h4><p>ORM 操作表；按需处理一对多关系。</p></div>
+            <div class="card step-card"><span class="no">8</span><h4>重复 2–7</h4><p>每加一块功能都沿这条链路补齐。</p></div>
+            <div class="card step-card"><span class="no">9</span><h4>Make auth</h4><p>需要会话／登录时才启用认证。</p></div>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 开发流程</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 5 页 ========== -->
+      <section class="page" data-title="Start composing our web!" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 05 / 38</span>
+          <h1>Start composing our web!</h1>
+          <p class="orig-title">原教材标题：Start composing our web!</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>用 Laravel 重建在线商店网站。解压 demo starter 文件后，会看到以下文件夹，并把内容复制到新建的 <code>onlineStore</code> 项目中。</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>文件夹</th><th>内容</th></tr></thead>
+              <tbody>
+                <tr><td><code>app</code></td><td>model 与 controllers</td></tr>
+                <tr><td><code>config</code></td><td><code>database.php</code> 等配置</td></tr>
+                <tr><td><code>database</code></td><td>migration 文件</td></tr>
+                <tr><td><code>public</code></td><td>image 与 css 文件</td></tr>
+                <tr><td><code>resources</code></td><td>blade 模板文件</td></tr>
+                <tr><td><code>routes</code></td><td><code>web.php</code> 路由文件</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout info"><strong>对照工作区</strong><code>starter_1.zip</code> 是基础骨架；<code>starter_2.zip</code> 提供商品页相关覆盖文件；PDF 提到的 <code>starter_3.zip</code> 在工作区中没有实体包，本讲义按第 23 页截图还原其结构。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 项目结构</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 6 页 ========== -->
+      <section class="page" data-title="Configure the database" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 06 / 38</span>
+          <h1>Configure the database</h1>
+          <p class="orig-title">原教材标题：Configure the database</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p><code>config/database.php</code> 包含 MySQL、MariaDB、PostgreSQL、SQLite、SQL Server 的连接配置，默认连接是 SQLite。真正的配置写在 <code>.env</code>。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>.env · 原页示例</span><button class="copy-btn">复制</button></div>
+            <pre><code>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=online_store
+DB_USERNAME=root
+DB_PASSWORD=</code></pre>
+          </div>
+          <p>原页随后重建数据库，并提醒这会删除所有数据：</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>MariaDB / MySQL</span><button class="copy-btn">复制</button></div>
+            <pre><code>DROP DATABASE IF EXISTS online_store;
+CREATE DATABASE online_store;</code></pre>
+          </div>
+          <div class="callout warn"><strong>易错点</strong>修改 <code>.env</code> 后若配置缓存未清，可用 <code>php artisan config:clear</code>；工作区 <code>week11_demo</code> 默认是 SQLite，按课件演示需要改为 MySQL/MariaDB。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 数据库配置</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 7 页 ========== -->
+      <section class="page" data-title="Database Migration (1)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 07 / 38</span>
+          <h1>Database Migration</h1>
+          <p class="orig-title">原教材标题：Database Migration（生成迁移文件）</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>Migration 用来创建、修改并共享应用的数据库 schema，配合 Laravel Schema Builder 使用；可在任意系统重建结构，相当于数据库的版本控制。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>命令行</span><button class="copy-btn">复制</button></div>
+            <pre><code>php artisan make:migration create_products_table</code></pre>
+          </div>
+          <p>生成文件位于 <code>database/migrations/</code>，例如 <code>2026_11_22_093102_create_products_table.php</code>。原页还给出 Product 类结构图：</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>字段</th><th>类型</th></tr></thead>
+              <tbody>
+                <tr><td>id</td><td>int</td></tr>
+                <tr><td>name / description / image</td><td>String</td></tr>
+                <tr><td>price</td><td>int</td></tr>
+                <tr><td>created_at / updated_at</td><td>Date</td></tr>
+                <tr><td>items</td><td>Item[]</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>类方法：<code>CRUD()</code>、<code>getters()</code>、<code>setters()</code>。</p>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · Migration 生成</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 8 页 ========== -->
+      <section class="page" data-title="Database Migration (2)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 08 / 38</span>
+          <h1>Database Migration</h1>
+          <p class="orig-title">原教材标题：Database Migration（up / down）</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>迁移类有两个方法：<code>up()</code> 添加表、列或索引；<code>down()</code> 撤销 <code>up()</code> 的操作。打开 <code>database/migration/create_products_table.php</code> 编辑 <code>up()</code>。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>migration · up() / down()</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="kw">public function</span> <span class="fn">up</span>(): <span class="kw">void</span>
+{
+    Schema::<span class="fn">create</span>(<span class="str">'products'</span>, <span class="kw">function</span> (Blueprint $table) {
+        $table-&gt;<span class="fn">id</span>();
+        $table-&gt;<span class="fn">string</span>(<span class="str">'name'</span>);
+        $table-&gt;<span class="fn">text</span>(<span class="str">'description'</span>);
+        $table-&gt;<span class="fn">string</span>(<span class="str">'image'</span>);
+        $table-&gt;<span class="fn">integer</span>(<span class="str">'price'</span>);
+        $table-&gt;<span class="fn">timestamps</span>();
+    });
+}
+
+<span class="kw">public function</span> <span class="fn">down</span>(): <span class="kw">void</span>
+{
+    Schema::<span class="fn">dropIfExists</span>(<span class="str">'products'</span>);
+}</code></pre>
+          </div>
+          <div class="callout tip"><strong>原页批注</strong>① 表名建议用复数 <code>products</code>，这与 Eloquent ORM 的约定相关；② 所有 Laravel 表都需要 <code>timestamps()</code> 产生的 <code>created_at</code> 与 <code>updated_at</code>。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · Migration 编写</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 9 页 ========== -->
+      <section class="page" data-title="Database Migration (3)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 09 / 38</span>
+          <h1>Database Migration</h1>
+          <p class="orig-title">原教材标题：Database Migration（执行与检查）</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>先用命令行创建数据库 <code>online_store</code>，然后执行：</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>命令行</span><button class="copy-btn">复制</button></div>
+            <pre><code>php artisan migrate</code></pre>
+          </div>
+          <p>原页输出显示依次运行 users、cache、jobs 和 products 迁移。检查表结构：</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>MariaDB</span><button class="copy-btn">复制</button></div>
+            <pre><code>DESC products;
+SELECT * FROM products;</code></pre>
+          </div>
+          <div class="grid cols-4">
+            <div class="card"><h4>id</h4><p><code>bigint(20) unsigned</code>，PRI，auto_increment</p></div>
+            <div class="card"><h4>name / image</h4><p><code>varchar(255)</code></p></div>
+            <div class="card"><h4>description</h4><p><code>text</code></p></div>
+            <div class="card"><h4>price</h4><p><code>int(11)</code></p></div>
+            <div class="card"><h4>created_at</h4><p><code>timestamp</code></p></div>
+            <div class="card"><h4>updated_at</h4><p><code>timestamp</code></p></div>
+          </div>
+          <div class="callout info"><strong>观察</strong>原页特别提醒 <code>created_at</code> 与 <code>updated_at</code> 被自动加入，这正是第 8 页 <code>timestamps()</code> 的结果。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · Migration 执行</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 10 页 ========== -->
+      <section class="page" data-title="Database Migration (4)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 10 / 38</span>
+          <h1>Database Migration</h1>
+          <p class="orig-title">原教材标题：Database Migration（导入记录）</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>从提供的 sql 文件插入记录。原页用大写强调：<strong>DO NOT put semicolon at the end of the statement!</strong></p>
+          <div class="code-wrap">
+            <div class="code-label"><span>MariaDB 控制台</span><button class="copy-btn">复制</button></div>
+            <pre><code>SOURCE d:\temp\F2026\CSIS3280\starter\online_store.sql</code></pre>
+          </div>
+          <div class="code-wrap">
+            <div class="code-label"><span>online_store.sql · 示例</span><button class="copy-btn">复制</button></div>
+            <pre><code>USE online_store
+INSERT INTO products (id, name, description, image, price, created_at, updated_at)
+VALUES (NULL, 'TV', 'Best TV', 'game.png', '1000', '2021-10-01 00:00:00', '2021-10-01 00:00:00')
+
+INSERT INTO products (id, name, description, image, price, created_at, updated_at)
+VALUES (NULL, 'iPhone', 'Best iPhone', 'safe.png', '999', '2021-10-01 00:00:00', '2021-10-01 00:00:00')
+
+INSERT INTO products (id, name, description, image, price, created_at, updated_at)
+VALUES (NULL, 'Chromecast', 'Best Chromecast', 'submarine.png', '30', '2021-10-01 00:00:00', '2021-10-01 00:00:00')
+
+INSERT INTO products (id, name, description, image, price, created_at, updated_at)
+VALUES (NULL, 'Glasses', 'Best Glasses', 'game.png', '100', '2021-10-01 00:00:00', '2021-10-01 00:00:00')</code></pre>
+          </div>
+          <p>导入后表中出现 TV、iPhone、Chromecast、Glasses 等记录。</p>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 数据导入</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 11 页 ========== -->
+      <section class="page" data-title="Eloquent ORM (1)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 11 / 38</span>
+          <h1>Eloquent ORM</h1>
+          <p class="orig-title">原教材标题：Eloquent ORM（概念与方法）</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>Eloquent 是 Laravel 的 ORM，让数据库交互变得简单。每张表对应一个 Model。它默认假设：</p>
+          <ul>
+            <li>每张表有主键 <code>id</code>。</li>
+            <li><code>Product</code> 模型对应 <code>products</code> 表（注意复数与大小写）。</li>
+            <li><code>created_at</code> / <code>updated_at</code> 由迁移中的 <code>timestamp()</code> 创建。</li>
+          </ul>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>方法</th><th>作用</th></tr></thead>
+              <tbody>
+                <tr><td><code>Product::all()</code></td><td>取回全部 product 记录</td></tr>
+                <tr><td><code>Product::find(1)</code></td><td>取 id=1 的记录</td></tr>
+                <tr><td><code>Product::findOrFail(1)</code></td><td>类似 find，但无结果抛异常</td></tr>
+                <tr><td><code>Product::create(['name' =&gt; 'TV', ...])</code></td><td>新建记录；传关联数组，id 自动生成</td></tr>
+                <tr><td><code>Product::destroy(1)</code></td><td>删除 id=1 的记录</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · Eloquent 方法</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 12 页 ========== -->
+      <section class="page" data-title="Eloquent ORM (2)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 12 / 38</span>
+          <h1>Eloquent ORM</h1>
+          <p class="orig-title">原教材标题：Eloquent ORM（属性与访问器）</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>使用 Eloquent 模型时，可以直接用对象属性，也可以用关联数组形式。但原页指出：这会在 View 和 Controller 中带来复杂性。</p>
+          <div class="callout tip"><strong>原页建议</strong>创建 getters 与 setters 会更简单、更易维护。因此本课的 <code>Product.php</code> 为每个属性提供 <code>getName()</code>、<code>setName()</code> 等方法，视图里统一使用 getter。</div>
+          <div class="code-wrap">
+            <div class="code-label"><span>对比</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="cm">// 直接属性 / 数组形式（原页说会复杂）</span>
+$product-&gt;name
+$product['name']
+
+<span class="cm">// 本课采用 getter / setter</span>
+$product-&gt;<span class="fn">getName</span>()
+$product-&gt;<span class="fn">setName</span>('TV')</code></pre>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · Eloquent 属性</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 13 页 ========== -->
+      <section class="page" data-title="The (Product) Model" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 13 / 38</span>
+          <h1>The (Product) Model</h1>
+          <p class="orig-title">原教材标题：The (Product) Model</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <div class="code-wrap">
+            <div class="code-label"><span>命令行</span><button class="copy-btn">复制</button></div>
+            <pre><code>php artisan make:model Product</code></pre>
+          </div>
+          <p>修改 <code>app/Models/Product.php</code> 使用 setter / getter。原页红字强调：会用 <code>starter_2.zip</code> 中的版本覆盖 <code>Product.php</code>。</p>
+          <div class="callout info"><strong>原页批注</strong><code>HasFactory</code> 是有用的 trait，但本课使用 getter/setter，所以要注释掉 <code>use HasFactory;</code> 及其命名空间导入，并为所有 Product 属性继续写 getter/setter。</div>
+          <details open>
+            <summary>展开 Product 模型代码</summary>
+            <div class="code-wrap">
+              <div class="code-label"><span>app/Models/Product.php</span><button class="copy-btn">复制</button></div>
+              <pre><code><span class="kw">&lt;?php</span>
+<span class="kw">namespace</span> App\Models;
+
+<span class="cm">//use Illuminate\Database\Eloquent\Factories\HasFactory;</span>
+<span class="kw">use</span> Illuminate\Database\Eloquent\Model;
+
+<span class="kw">class</span> Product <span class="kw">extends</span> Model
+{
+    <span class="cm">//use HasFactory;</span>
+
+    <span class="kw">public function</span> <span class="fn">getId</span>() { <span class="kw">return</span> $this-&gt;attributes[<span class="str">'id'</span>]; }
+    <span class="kw">public function</span> <span class="fn">setId</span>($id) { $this-&gt;attributes[<span class="str">'id'</span>] = $id; }
+
+    <span class="kw">public function</span> <span class="fn">getName</span>() { <span class="kw">return</span> $this-&gt;attributes[<span class="str">'name'</span>]; }
+    <span class="kw">public function</span> <span class="fn">setName</span>($name) { $this-&gt;attributes[<span class="str">'name'</span>] = $name; }
+
+    <span class="kw">public function</span> <span class="fn">getDescription</span>() { <span class="kw">return</span> $this-&gt;attributes[<span class="str">'description'</span>]; }
+    <span class="kw">public function</span> <span class="fn">setDescription</span>($d) { $this-&gt;attributes[<span class="str">'description'</span>] = $d; }
+
+    <span class="kw">public function</span> <span class="fn">getImage</span>() { <span class="kw">return</span> $this-&gt;attributes[<span class="str">'image'</span>]; }
+    <span class="kw">public function</span> <span class="fn">setImage</span>($image) { $this-&gt;attributes[<span class="str">'image'</span>] = $image; }
+
+    <span class="kw">public function</span> <span class="fn">getPrice</span>() { <span class="kw">return</span> $this-&gt;attributes[<span class="str">'price'</span>]; }
+    <span class="kw">public function</span> <span class="fn">setPrice</span>($price) { $this-&gt;attributes[<span class="str">'price'</span>] = $price; }
+
+    <span class="kw">public function</span> <span class="fn">getCreatedAt</span>() { <span class="kw">return</span> $this-&gt;attributes[<span class="str">'created_at'</span>]; }
+    <span class="kw">public function</span> <span class="fn">setCreatedAt</span>($v) { $this-&gt;attributes[<span class="str">'created_at'</span>] = $v; }
+
+    <span class="kw">public function</span> <span class="fn">getUpdatedAt</span>() { <span class="kw">return</span> $this-&gt;attributes[<span class="str">'updated_at'</span>]; }
+    <span class="kw">public function</span> <span class="fn">setUpdatedAt</span>($v) { $this-&gt;attributes[<span class="str">'updated_at'</span>] = $v; }
+}</code></pre>
+            </div>
+          </details>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · Product 模型</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 14 页 ========== -->
+      <section class="page" data-title="The Product’s Controller" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 14 / 38</span>
+          <h1>The Product’s Controller</h1>
+          <p class="orig-title">原教材标题：The Product’s Controller</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <div class="code-wrap">
+            <div class="code-label"><span>命令行</span><button class="copy-btn">复制</button></div>
+            <pre><code>php artisan make:controller ProductController</code></pre>
+          </div>
+          <p>编辑控制器，原页红字说明会用 <code>starter_2.zip</code> 中的版本覆盖。控制器导入 Product 模型；<code>index()</code> 显示所有商品，<code>show($id)</code> 显示单个商品。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>app/Http/Controllers/ProductController.php</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="kw">&lt;?php</span>
+<span class="kw">namespace</span> App\Http\Controllers;
+
+<span class="kw">use</span> App\Models\Product;
+<span class="kw">use</span> Illuminate\Http\Request;
+
+<span class="kw">class</span> ProductController <span class="kw">extends</span> Controller
+{
+    <span class="kw">public function</span> <span class="fn">index</span>(){
+        $viewData = [];
+        $viewData[<span class="str">"title"</span>] = <span class="str">'Products - CSIS 3280 Online Store Demo'</span>;
+        $viewData[<span class="str">"subtitle"</span>] = <span class="str">'List of Products - CSIS 3280 Online Store Demo'</span>;
+        $viewData[<span class="str">"products"</span>] = Product::<span class="fn">all</span>();
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'product.index'</span>)-&gt;<span class="fn">with</span>(<span class="str">"viewData"</span>,$viewData);
+    }
+
+    <span class="kw">public function</span> <span class="fn">show</span>($id){
+        $product = Product::<span class="fn">findOrFail</span>($id);
+        $viewData[<span class="str">"title"</span>] = $product-&gt;<span class="fn">getName</span>() . <span class="str">" - CSIS 3280 Online Store Demo"</span>;
+        $viewData[<span class="str">"subtitle"</span>] = $product-&gt;<span class="fn">getName</span>() . <span class="str">" - CSIS 3280 Online Store Demo"</span>;
+        $viewData[<span class="str">"product"</span>] = $product;
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'product.show'</span>)-&gt;<span class="fn">with</span>(<span class="str">"viewData"</span>,$viewData);
+    }
+}</code></pre>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · Product 控制器</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 15 页 ========== -->
+      <section class="page" data-title="The Product’s View(s) (1)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 15 / 38</span>
+          <h1>The Product’s View(s)</h1>
+          <p class="orig-title">原教材标题：The Product’s View(s) · index.blade.php</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>添加 <code>resources/views/product/index.blade.php</code>，原页红字说明会用 <code>starter_2.zip</code> 中的版本覆盖。原页批注：<code>@foreach</code> 指令用于遍历数组。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>resources/views/product/index.blade.php</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="dir">@extends</span>(<span class="str">'layouts.app'</span>)
+<span class="dir">@section</span>(<span class="str">'title'</span>, $viewData[<span class="str">"title"</span>])
+<span class="dir">@section</span>(<span class="str">'subtitle'</span>, $viewData[<span class="str">"subtitle"</span>])
+<span class="dir">@section</span>(<span class="str">'content'</span>)
+&lt;div class=<span class="str">"row"</span>&gt;
+  <span class="dir">@foreach</span> ($viewData[<span class="str">"products"</span>] <span class="kw">as</span> $product)
+  &lt;div class=<span class="str">"col-md-4 col-lg-3 mb-2"</span>&gt;
+    &lt;div class=<span class="str">"card"</span>&gt;
+      &lt;img src=<span class="str">"{{ asset('/img/'.$product-&gt;getImage()) }}"</span> class=<span class="str">"card-img-top img-card"</span>&gt;
+      &lt;div class=<span class="str">"card-body text-center"</span>&gt;
+        &lt;a href=<span class="str">"{{ route('product.show', ['id'=&gt;$product-&gt;getId()]) }}"</span>
+          class=<span class="str">"btn bg-primary text-white"</span>&gt;{{ $product-&gt;getName() }}&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  <span class="dir">@endforeach</span>
+&lt;/div&gt;
+<span class="dir">@endsection</span></code></pre>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 商品列表视图</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 16 页 ========== -->
+      <section class="page" data-title="The Product’s View(s) (2)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 16 / 38</span>
+          <h1>The Product’s View(s)</h1>
+          <p class="orig-title">原教材标题：The Product’s View(s) · show.blade.php</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>添加 <code>resources/views/product/show.blade.php</code>，同样用 <code>starter_2.zip</code> 中的版本覆盖。详情页用卡片展示图片、名称、价格、描述。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>resources/views/product/show.blade.php</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="dir">@extends</span>(<span class="str">'layouts.app'</span>)
+<span class="dir">@section</span>(<span class="str">'title'</span>, $viewData[<span class="str">"title"</span>])
+<span class="dir">@section</span>(<span class="str">'subtitle'</span>, $viewData[<span class="str">"subtitle"</span>])
+<span class="dir">@section</span>(<span class="str">'content'</span>)
+&lt;div class=<span class="str">"card mb-3"</span>&gt;
+  &lt;div class=<span class="str">"row g-0"</span>&gt;
+    &lt;div class=<span class="str">"col-md-4"</span>&gt;
+      &lt;img src=<span class="str">"{{ asset('/img/'.$viewData['product']-&gt;getImage()) }}"</span>
+        class=<span class="str">"img-fluid rounded-start"</span>&gt;
+    &lt;/div&gt;
+    &lt;div class=<span class="str">"col-md-8"</span>&gt;
+      &lt;div class=<span class="str">"card-body"</span>&gt;
+        &lt;h5 class=<span class="str">"card-title"</span>&gt;
+          {{ $viewData[<span class="str">"product"</span>]-&gt;<span class="fn">getName</span>() }} (${{ $viewData[<span class="str">"product"</span>]-&gt;<span class="fn">getPrice</span>() }})
+        &lt;/h5&gt;
+        &lt;p class=<span class="str">"card-text"</span>&gt;{{ $viewData[<span class="str">"product"</span>]-&gt;<span class="fn">getDescription</span>() }}&lt;/p&gt;
+        &lt;p class=<span class="str">"card-text"</span>&gt;&lt;small class=<span class="str">"text-muted"</span>&gt;Add to Cart&lt;/small&gt;&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+<span class="dir">@endsection</span></code></pre>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 商品详情视图</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 17 页 ========== -->
+      <section class="page" data-title="The Product’s View(s) (3)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 17 / 38</span>
+          <h1>The Product’s View(s)</h1>
+          <p class="orig-title">原教材标题：The Product’s View(s) · starter_2 内容</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>解压 <code>starter_2.zip</code>，把下列文件复制到 <code>onlineStore</code> 项目。</p>
+          <div class="tree"><b>starter_2/</b>
+├── <b>app/</b>
+│   ├── <b>Http/Controllers/</b>ProductController.php
+│   └── <b>Models/</b>Product.php
+├── <b>public/img/</b>
+│   ├── chromecast.jpg, glasses.PNG, iphone.png
+│   ├── juice_maker.png, smartphone.PNG
+│   ├── teddy_bear.PNG, train_toy.png, tv_monitor.png
+└── <b>resources/views/</b>
+    ├── <b>layouts/</b>app.blade.php
+    └── <b>product/</b>index.blade.php, show.blade.php</div>
+          <div class="callout tip"><strong>原页批注</strong>还要覆盖 <code>app.blade.php</code>，使用较旧的 Bootstrap 5.3.3 来修复图片排版问题。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · starter_2</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 18 页 ========== -->
+      <section class="page" data-title="The Product’s Route and main layouts" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 18 / 38</span>
+          <h1>The Product’s Route and main layouts</h1>
+          <p class="orig-title">原教材标题：The Product’s Route and main layouts</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>修改 web 路由，添加商品列表和详情两条 GET 路由；并更新 <code>layouts/app.blade.php</code> 的导航栏。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>routes/web.php</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="cm">// product</span>
+Route::<span class="fn">get</span>(<span class="str">'/products'</span>, <span class="str">'App\Http\Controllers\ProductController@index'</span>)-&gt;<span class="fn">name</span>(<span class="str">"product.index"</span>);
+Route::<span class="fn">get</span>(<span class="str">'/products/{id}'</span>, <span class="str">'App\Http\Controllers\ProductController@show'</span>)-&gt;<span class="fn">name</span>(<span class="str">"product.show"</span>);</code></pre>
+          </div>
+          <div class="code-wrap">
+            <div class="code-label"><span>layouts/app.blade.php · 导航栏</span><button class="copy-btn">复制</button></div>
+            <pre><code>&lt;a class=<span class="str">"nav-link active"</span> href=<span class="str">"{{ route('home.index') }}"</span>&gt;Home&lt;/a&gt;
+&lt;a class=<span class="str">"nav-link active"</span> href=<span class="str">"{{ route('home.about') }}"</span>&gt;About&lt;/a&gt;
+&lt;a class=<span class="str">"nav-link active"</span> href=<span class="str">"{{ route('product.index') }}"</span>&gt;Products&lt;/a&gt;</code></pre>
+          </div>
+          <div class="callout info"><strong>路由命名</strong><code>name()</code> 让模板中可用 <code>route('product.show', ['id' =&gt; 1])</code> 生成 URL，避免硬编码。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 路由与布局</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 19 页 ========== -->
+      <section class="page" data-title="Products page" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 19 / 38</span>
+          <h1>Products page</h1>
+          <p class="orig-title">原教材标题：Products page（运行效果截图）</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p>原页是商品列表页的运行截图：顶部导航为 Home / About / Products；主体以卡片展示 TV、iPhone、Chromecast、Glasses 等商品，点击商品名进入详情页。</p>
+          <div class="mock-browser">
+            <div class="mock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="mock-url">localhost:8000/products</span></div>
+            <div class="mock-body">
+              <div class="mock-cards">
+                <div class="mock-card"><div class="mock-img" style="background:#6366f1">TV</div><a href="#">TV</a></div>
+                <div class="mock-card"><div class="mock-img" style="background:#0ea5e9">iPhone</div><a href="#">iPhone</a></div>
+                <div class="mock-card"><div class="mock-img" style="background:#f59e0b">Chromecast</div><a href="#">Chromecast</a></div>
+                <div class="mock-card"><div class="mock-img" style="background:#10b981">Glasses</div><a href="#">Glasses</a></div>
+              </div>
+            </div>
+          </div>
+          <div class="callout tip"><strong>对应代码</strong>这个结果由第 15 页 <code>index.blade.php</code> 的 <code>@foreach</code> 循环、第 14 页 <code>Product::all()</code> 和第 18 页路由共同产生。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 商品页效果</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 20 页 ========== -->
+      <section class="page" data-title="Admin Panel + CRUD" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 20 / 38</span>
+          <h1>Admin Panel + CRUD</h1>
+          <p class="orig-title">原教材标题：Admin Panel + CRUD</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p class="lead">章节分隔页。从本页进入后台管理：Admin 拥有独立首页、CSS 与头像，并能对 Product 执行 CRUD。</p>
+          <div class="flow">
+            <div class="flow-node">Admin Home<small>独立首页</small></div><div class="flow-arrow">→</div>
+            <div class="flow-node">Product List<small>管理列表</small></div><div class="flow-arrow">→</div>
+            <div class="flow-node">Create<small>新增</small></div><div class="flow-arrow">→</div>
+            <div class="flow-node">Update<small>编辑</small></div><div class="flow-arrow">→</div>
+            <div class="flow-node">Delete<small>删除</small></div>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 后台章节</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang, and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 21 页 ========== -->
+      <section class="page" data-title="Database Migration or Not Migration" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 21 / 38</span>
+          <h1>Database Migration or Not Migration</h1>
+          <p class="orig-title">原教材标题：Database Migration or Not Migration</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>移动／复制项目后需要重建数据库。Laravel 会检查迁移文件 datetime。</p>
+          <ol>
+            <li>先尝试 <code>php artisan migrate</code>。</li>
+            <li>若它创建了所有表：重新填充数据（repopulate）。</li>
+            <li>否则重新执行 <code>php artisan make:migration create_products_table</code>。</li>
+            <li>把旧迁移文件内容复制到新文件，再运行迁移并重新填充数据。</li>
+          </ol>
+          <div class="code-wrap">
+            <div class="code-label"><span>命令行</span><button class="copy-btn">复制</button></div>
+            <pre><code>php artisan make:migration create_products_table</code></pre>
+          </div>
+          <div class="callout warn"><strong>原页备注</strong>正式做法是 rollback 迁移文件，需要输入带时间戳的完整文件名；原页开玩笑说“太懒不想打”，所以课堂采用重建迁移文件的捷径。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 迁移重建</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 22 页 ========== -->
+      <section class="page" data-title="Admin Functionality (1)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 22 / 38</span>
+          <h1>Admin Functionality</h1>
+          <p class="orig-title">原教材标题：Admin Functionality（功能与部件）</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <div class="grid cols-2">
+            <div class="card"><h4>Admin 将拥有</h4><ul><li>自己的主页与商品操作</li><li>自己的 CSS 与 profile 图片</li><li>对 Product 模型执行 CRUD</li></ul></div>
+            <div class="card"><h4>因此需要</h4><ul><li>主布局 View</li><li>主页 View</li><li>CRUD 操作 Views</li><li>主页 Controller</li><li>商品 CRUD Controller</li></ul></div>
+          </div>
+          <p>在 <code>App\Http\Controllers\Admin</code> 文件夹中创建控制器；原页还提到会用 <code>starter_3.zip</code> 提供的版本覆盖 <code>show.blade.php</code>（后续页面给出完整后台模板树）。</p>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 后台功能</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 23 页 ========== -->
+      <section class="page" data-title="Admin Functionality (2)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 23 / 38</span>
+          <h1>Admin Functionality</h1>
+          <p class="orig-title">原教材标题：Admin Functionality · starter_3 文件树</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p><code>starter_3.zip</code> 中将复制到 <code>onlineStore</code> 项目的内容：</p>
+          <div class="tree"><b>starter_3/</b>
+├── <b>app/Http/Controllers/Admin/</b>
+│   ├── AdminHomeController.php
+│   └── AdminProductController.php
+├── <b>public/</b>
+│   ├── <b>css/</b>admin.css
+│   └── <b>img/</b>undraw_profile.svg
+└── <b>resources/views/</b>
+    ├── <b>admin/home/</b>index.blade.php
+    ├── <b>admin/product/</b>
+    │   ├── add_form.blade.php
+    │   ├── edit.blade.php
+    │   ├── edit_form.blade.php
+    │   └── index.blade.php
+    └── <b>layouts/</b>admin.blade.php</div>
+          <div class="callout info"><strong>说明</strong>当前工作区没有 <code>starter_3.zip</code> 实体文件；这里按原页截图还原结构，后续代码按第 24–37 页截图讲解。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · starter_3</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 24 页 ========== -->
+      <section class="page" data-title="Admin Panel: Route and Controller" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 24 / 38</span>
+          <h1>Admin Panel: Route and Controller</h1>
+          <p class="orig-title">原教材标题：Admin Panel: Route and Controller</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>后台有独立的 AdminHomeController 与 AdminProductController。后者导入 Product 模型，并用 Storage Façade 存储上传图片；Request 用于处理 CRUD 表单提交。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>AdminHomeController.php</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="kw">class</span> AdminHomeController <span class="kw">extends</span> Controller
+{
+    <span class="kw">public function</span> <span class="fn">index</span>(){
+        $viewData = [];
+        $viewData[<span class="str">"title"</span>] = <span class="str">"Admin Page - CSIS 3280 Online Store Demo"</span>;
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'admin.home.index'</span>)-&gt;<span class="fn">with</span>(<span class="str">"viewData"</span>,$viewData);
+    }
+}</code></pre>
+          </div>
+          <div class="code-wrap">
+            <div class="code-label"><span>AdminProductController.php · 导入与 index</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="kw">use</span> App\Http\Controllers\Controller;
+<span class="kw">use</span> Illuminate\Http\Request;
+<span class="kw">use</span> App\Models\Product;
+<span class="kw">use</span> Illuminate\Support\Facades\Storage;
+
+<span class="kw">class</span> AdminProductController <span class="kw">extends</span> Controller
+{
+    <span class="kw">public function</span> <span class="fn">index</span>()
+    {
+        $viewData = [];
+        $viewData[<span class="str">"title"</span>] = <span class="str">"Admin Page - Products - CSIS 3280 Online Store Demo"</span>;
+        $viewData[<span class="str">"products"</span>] = Product::<span class="fn">all</span>();
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'admin.product.index'</span>)-&gt;<span class="fn">with</span>(<span class="str">"viewData"</span>,$viewData);
+    }
+}</code></pre>
+          </div>
+          <div class="code-wrap">
+            <div class="code-label"><span>routes/web.php · admin 入口</span><button class="copy-btn">复制</button></div>
+            <pre><code>Route::<span class="fn">get</span>(<span class="str">'/admin'</span>, <span class="str">'App\Http\Controllers\Admin\AdminHomeController@index'</span>)
+    -&gt;<span class="fn">name</span>(<span class="str">"admin.home.index"</span>);
+Route::<span class="fn">get</span>(<span class="str">'/admin/products'</span>, <span class="str">'App\Http\Controllers\Admin\AdminProductController@index'</span>)
+    -&gt;<span class="fn">name</span>(<span class="str">"admin.product.index"</span>);</code></pre>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 后台路由与控制器</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 25 页 ========== -->
+      <section class="page" data-title="Admin Panel: pages" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 25 / 38</span>
+          <h1>Admin Panel: pages</h1>
+          <p class="orig-title">原教材标题：Admin Panel: pages（运行效果截图）</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p>原页展示两个地址的运行截图：</p>
+          <ul>
+            <li><code>localhost:8000/admin</code>：后台首页</li>
+            <li><code>localhost:8000/products</code>：商品管理页</li>
+          </ul>
+          <div class="mock-browser">
+            <div class="mock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="mock-url">localhost:8000/admin/products</span></div>
+            <div class="mock-body">
+              <table class="mock-table">
+                <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>TV</td><td>1000</td><td><span class="mock-btn">Edit</span> <span class="mock-btn danger">Delete</span></td></tr>
+                  <tr><td>2</td><td>iPhone</td><td>999</td><td><span class="mock-btn">Edit</span> <span class="mock-btn danger">Delete</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="callout warn"><strong>原页批注</strong>此时 Admin 的 CRUD 尚未 functional（尚未全部可用），后续页面才逐条补齐。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 后台页面</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 26 页 ========== -->
+      <section class="page" data-title="Admin Panel: CRUD" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 26 / 38</span>
+          <h1>Admin Panel: CRUD</h1>
+          <p class="orig-title">原教材标题：Admin Panel: CRUD</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>Laravel 把处理 CRUD 的控制器称为 <strong>Resource Controllers</strong>，并建议用恰当的 HTTP verbs 表达不同动作：</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>动词</th><th>用途</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge get">GET</span></td><td>列出全部、列出单个、显示新建表单、显示编辑表单</td></tr>
+                <tr><td><span class="badge post">POST</span></td><td>存储新元素到数据库</td></tr>
+                <tr><td><span class="badge delete">DELETE</span></td><td>删除元素</td></tr>
+                <tr><td><span class="badge put">PUT / PATCH</span></td><td>更新元素</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Laravel 还提供强大的文件系统：Flysystem 集成为本地文件系统、SFTP、Amazon S3 等提供简单驱动。</p>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · CRUD 动词</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang, and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 27 页 ========== -->
+      <section class="page" data-title="Admin (Create): Storage" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 27 / 38</span>
+          <h1>Admin (Create): Storage</h1>
+          <p class="orig-title">原教材标题：Admin (Create): Storage</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p><code>Storage</code> 类提供创建、删除、移动文件与目录的方法。上传文件由 Storage 保存；需要把 <code>public/img</code> 链接到 storage。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>命令行</span><button class="copy-btn">复制</button></div>
+            <pre><code>php artisan storage:link</code></pre>
+          </div>
+          <div class="callout warn"><strong>原页蓝框批注</strong>更新商品 index 与 show 页，让图片从 storage 而不是 img 文件夹读取；需要通过 CRUD 修改记录。每次迁移项目后都要重建 storage link。</div>
+          <div class="grid cols-2">
+            <div class="card"><h4>原路径</h4><div class="code-wrap"><div class="code-label"><span>index.blade.php</span><button class="copy-btn">复制</button></div><pre><code>&lt;img src=<span class="str">"{{ asset('/img/'.$product-&gt;getImage()) }}"</span>&gt;</code></pre></div></div>
+            <div class="card"><h4>改为</h4><div class="code-wrap"><div class="code-label"><span>index.blade.php</span><button class="copy-btn">复制</button></div><pre><code>&lt;img src=<span class="str">"{{ asset('/storage/'.$product-&gt;getImage()) }}"</span>&gt;</code></pre></div></div>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · Storage</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang, and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 28 页 ========== -->
+      <section class="page" data-title="Admin Panel: Create Products (1)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 28 / 38</span>
+          <h1>Admin Panel: Create Products</h1>
+          <p class="orig-title">原教材标题：Admin Panel: Create Products · include / yield</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>观察 <code>resources/views/admin/product/index.blade.php</code>：它 include 了一个额外的 blade 模板 <code>form.blade.php</code>（实际文件名为 <code>add_form.blade.php</code>）。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>admin/product/index.blade.php</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="dir">@extends</span>(<span class="str">'layouts.admin'</span>)
+<span class="dir">@include</span>(<span class="str">'admin.product.add_form'</span>)
+<span class="dir">@section</span>(<span class="str">'title'</span>, $viewData[<span class="str">"title"</span>])
+<span class="dir">@section</span>(<span class="str">'content'</span>)
+<span class="dir">@yield</span>(<span class="str">'add_form'</span>)
+&lt;div class=<span class="str">"card"</span>&gt;
+  &lt;div class=<span class="str">"card-header"</span>&gt;Manage Products&lt;/div&gt;
+  &lt;div class=<span class="str">"card-body"</span>&gt;
+    &lt;table class=<span class="str">"table table-bordered table-striped"</span>&gt;
+      ...
+      <span class="dir">@foreach</span> ($viewData[<span class="str">"products"</span>] <span class="kw">as</span> $product)
+      ...
+      <span class="dir">@endforeach</span>
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+<span class="dir">@endsection</span></code></pre>
+          </div>
+          <div class="callout info"><strong>原页批注</strong><code>@include('admin.product.add_form')</code> 把表单片段插入；<code>@yield('add_form')</code> 决定它在页面中的位置。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · Create include</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 29 页 ========== -->
+      <section class="page" data-title="Admin Panel: Create Products (2)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 29 / 38</span>
+          <h1>Admin Panel: Create Products</h1>
+          <p class="orig-title">原教材标题：Admin Panel: Create Products · add_form</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>编辑 <code>add_form.blade.php</code> 指定表单提交的新路由。因为它是被 include 的片段，所以不写 <code>@extends</code>。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>admin/product/add_form.blade.php · 关键片段</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="dir">@section</span>(<span class="str">'add_form'</span>)
+&lt;div class=<span class="str">"card mb-4"</span>&gt;
+  &lt;div class=<span class="str">"card-header"</span>&gt;Create Products&lt;/div&gt;
+  &lt;div class=<span class="str">"card-body"</span>&gt;
+    <span class="dir">@if</span>($errors-&gt;<span class="fn">any</span>())
+      &lt;ul class=<span class="str">"alert alert-danger list-unstyled"</span>&gt;
+        <span class="dir">@foreach</span> ($errors-&gt;<span class="fn">all</span>() <span class="kw">as</span> $error)
+          &lt;li&gt;{{ $error }}&lt;/li&gt;
+        <span class="dir">@endforeach</span>
+      &lt;/ul&gt;
+    <span class="dir">@endif</span>
+
+    &lt;form method=<span class="str">"POST"</span> action=<span class="str">"{{ route('admin.product.store') }}"</span>
+          enctype=<span class="str">"multipart/form-data"</span>&gt;
+      <span class="dir">@csrf</span>
+      &lt;input name=<span class="str">"name"</span> value=<span class="str">"{{ old('name') }}"</span> type=<span class="str">"text"</span> class=<span class="str">"form-control"</span>&gt;
+      <span class="cm">&lt;!-- description / price / image 字段同理 --&gt;</span>
+      &lt;input name=<span class="str">"image"</span> type=<span class="str">"file"</span> class=<span class="str">"form-control"</span>&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+<span class="dir">@endsection</span></code></pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指令</th><th>作用</th></tr></thead>
+              <tbody>
+                <tr><td><code>$errors</code></td><td>所有视图中都可用，显示验证错误</td></tr>
+                <tr><td><code>@csrf</code></td><td>隐藏字段，防止 CSRF 攻击</td></tr>
+                <tr><td><code>enctype</code></td><td>文件上传必需</td></tr>
+                <tr><td><code>old('name')</code></td><td>验证失败后保留旧输入</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · Create 表单</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 30 页 ========== -->
+      <section class="page" data-title="Admin (Create): Model - Route" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 30 / 38</span>
+          <h1>Admin (Create): Model - Route</h1>
+          <p class="orig-title">原教材标题：Admin (Create): Model - Route</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>更新 Product Model 加入验证规则，并添加处理表单提交的新路由。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>app/Models/Product.php</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="kw">public static function</span> <span class="fn">validate</span>($request){
+    $request-&gt;<span class="fn">validate</span>([
+        <span class="str">'name'</span>        =&gt; <span class="str">'required|max:255'</span>,
+        <span class="str">'description'</span> =&gt; <span class="str">'required'</span>,
+        <span class="str">'price'</span>       =&gt; <span class="str">'required|numeric|gt:0'</span>,
+        <span class="str">'image'</span>       =&gt; <span class="str">'image'</span>,
+    ]);
+}</code></pre>
+          </div>
+          <div class="code-wrap">
+            <div class="code-label"><span>routes/web.php</span><button class="copy-btn">复制</button></div>
+            <pre><code>Route::<span class="fn">post</span>(<span class="str">'/admin/products/store'</span>,
+    <span class="str">'App\Http\Controllers\Admin\AdminProductController@store'</span>)
+    -&gt;<span class="fn">name</span>(<span class="str">"admin.product.store"</span>);</code></pre>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 验证与路由</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 31 页 ========== -->
+      <section class="page" data-title="Admin (Create): Controller" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 31 / 38</span>
+          <h1>Admin (Create): Controller</h1>
+          <p class="orig-title">原教材标题：Admin (Create): Controller</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>修改后台商品控制器的 <code>store</code> 方法：需要 Request 来处理表单提交；验证放在 Product 类中；用 setter 建立新对象；用 <code>save()</code> 添加记录；若有图片则用 Storage 类保存。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>AdminProductController.php · store</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="kw">public function</span> <span class="fn">store</span>(Request $request)
+{
+    Product::<span class="fn">validate</span>($request);
+
+    $np = <span class="kw">new</span> Product();
+    $np-&gt;<span class="fn">setName</span>($request-&gt;<span class="fn">input</span>(<span class="str">'name'</span>));
+    $np-&gt;<span class="fn">setDescription</span>($request-&gt;<span class="fn">input</span>(<span class="str">'description'</span>));
+    $np-&gt;<span class="fn">setPrice</span>($request-&gt;<span class="fn">input</span>(<span class="str">'price'</span>));
+    $np-&gt;<span class="fn">setImage</span>(<span class="str">'game.png'</span>);
+    $np-&gt;<span class="fn">save</span>();
+
+    <span class="kw">if</span> ($request-&gt;<span class="fn">hasFile</span>(<span class="str">'image'</span>)) {
+        $img = $np-&gt;<span class="fn">getId</span>() . <span class="str">"."</span> . $request-&gt;<span class="fn">file</span>(<span class="str">'image'</span>)-&gt;<span class="fn">extension</span>();
+        Storage::<span class="fn">disk</span>(<span class="str">'public'</span>)-&gt;<span class="fn">put</span>(
+            $img,
+            <span class="fn">file_get_contents</span>($request-&gt;<span class="fn">file</span>(<span class="str">'image'</span>)-&gt;<span class="fn">getRealPath</span>())
+        );
+        $np-&gt;<span class="fn">setImage</span>($img);
+        $np-&gt;<span class="fn">save</span>();
+    }
+
+    <span class="kw">return</span> <span class="fn">back</span>();
+}</code></pre>
+          </div>
+          <div class="callout info"><strong>为什么 save() 两次</strong>第一次插入记录并生成 <code>id</code>，之后才能用 id 拼图片文件名并第二次保存更新 image 字段。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · store 控制器</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 32 页 ========== -->
+      <section class="page" data-title="Admin (Create) (1)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 32 / 38</span>
+          <h1>Admin (Create)</h1>
+          <p class="orig-title">原教材标题：Admin (Create)（提交前截图）</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p>原页截图显示：一个新商品即将被添加。表单中填入名称、描述、价格并选择图片文件。</p>
+          <div class="mock-browser">
+            <div class="mock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="mock-url">localhost:8000/admin/products</span></div>
+            <div class="mock-body">
+              <div class="card">
+                <h4 style="color:var(--primary)">Create Products</h4>
+                <p style="font-size:12px;color:var(--muted)">Name: [ Juice Maker ]　Description: [ Best Juice Maker ]　Price: [ 50 ]　Image: [ juice_maker.png ]</p>
+                <p style="font-size:12px;color:var(--muted)">提交按钮：POST → admin.product.store</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · Create 操作</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 33 页 ========== -->
+      <section class="page" data-title="Admin (Create) (2)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 33 / 38</span>
+          <h1>Admin (Create)</h1>
+          <p class="orig-title">原教材标题：Admin (Create)（结果截图）</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <ul>
+            <li>Admin Product list：新商品已加入列表，原页标注其中有 typo（拼写错误）。</li>
+            <li>Product list / view：部分图片未正确显示，因为刚刚把脚本改为使用 Storage Facade，而旧记录仍指向旧路径。</li>
+          </ul>
+          <div class="mock-browser">
+            <div class="mock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="mock-url">localhost:8000/admin/products</span></div>
+            <div class="mock-body">
+              <table class="mock-table">
+                <thead><tr><th>ID</th><th>Name</th><th>Image</th><th>状态</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>TV</td><td>game.png</td><td>可能不显示</td></tr>
+                  <tr><td>5</td><td>Juice Maker</td><td>5.png</td><td>新记录正常</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="callout warn"><strong>对应第 27 页</strong>解决方法是执行 <code>php artisan storage:link</code>，并通过 CRUD 重新编辑旧记录，让 image 字段写入 <code>/storage/</code> 可访问的文件名。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · Create 结果</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 34 页 ========== -->
+      <section class="page" data-title="Admin: Edit Product (1)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 34 / 38</span>
+          <h1>Admin: Edit Product</h1>
+          <p class="orig-title">原教材标题：Admin: Edit Product · 编辑链接与删除表单</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>修改 <code>resources/views/admin/product/index.blade.php</code>：注意编辑链接与删除表单。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>admin/product/index.blade.php · 操作列</span><button class="copy-btn">复制</button></div>
+            <pre><code>&lt;td&gt;
+  &lt;a class=<span class="str">"btn btn-primary"</span>
+     href=<span class="str">"{{ route('admin.product.edit', ['id' =&gt; $product-&gt;getId()]) }}"</span>&gt;
+    &lt;i class=<span class="str">"bi-pencil"</span>&gt;&lt;/i&gt;
+  &lt;/a&gt;
+&lt;/td&gt;
+&lt;td&gt;
+  &lt;form action=<span class="str">"{{ route('admin.product.delete', $product-&gt;getId()) }}"</span> method=<span class="str">"POST"</span>&gt;
+    <span class="dir">@csrf</span>
+    <span class="dir">@method</span>(<span class="str">'DELETE'</span>)
+    &lt;button class=<span class="str">"btn btn-danger"</span>&gt;
+      &lt;i class=<span class="str">"bi-trash"</span>&gt;&lt;/i&gt;
+    &lt;/button&gt;
+  &lt;/form&gt;
+&lt;/td&gt;</code></pre>
+          </div>
+          <div class="callout info"><strong>方法伪装</strong>HTML 表单原生只有 GET / POST；<code>@method('DELETE')</code> 添加隐藏字段 <code>_method</code>，让 Laravel 路由匹配 DELETE。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 编辑入口</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 35 页 ========== -->
+      <section class="page" data-title="Admin: Edit Product (2)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 35 / 38</span>
+          <h1>Admin: Edit Product</h1>
+          <p class="orig-title">原教材标题：Admin: Edit Product · edit_form.blade.php</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p><code>edit.blade.php</code> include <code>edit_form.blade.php</code>，并用 <code>@yield('edit_form')</code> 输出。表单使用 <code>@csrf</code> 与 <code>@method('PUT')</code>。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>edit.blade.php</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="dir">@extends</span>(<span class="str">'layouts.admin'</span>)
+<span class="dir">@include</span>(<span class="str">'admin.product.edit_form'</span>)
+<span class="dir">@section</span>(<span class="str">'title'</span>, $viewData[<span class="str">"title"</span>])
+<span class="dir">@section</span>(<span class="str">'content'</span>)
+<span class="dir">@yield</span>(<span class="str">'edit_form'</span>)
+<span class="dir">@endsection</span></code></pre>
+          </div>
+          <div class="code-wrap">
+            <div class="code-label"><span>edit_form.blade.php · 表单开头</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="dir">@section</span>(<span class="str">'edit_form'</span>)
+&lt;div class=<span class="str">"card mb-4"</span>&gt;
+  &lt;div class=<span class="str">"card-header"</span>&gt;Edit Products&lt;/div&gt;
+  &lt;div class=<span class="str">"card-body"</span>&gt;
+    <span class="dir">@if</span>($errors-&gt;<span class="fn">any</span>())
+      ...
+    <span class="dir">@endif</span>
+
+    &lt;form action=<span class="str">"{{ route('admin.product.update', ['id' =&gt; $viewData['product']-&gt;getId()]) }}"</span>
+          method=<span class="str">"POST"</span> enctype=<span class="str">"multipart/form-data"</span>&gt;
+      <span class="dir">@csrf</span>
+      <span class="dir">@method</span>(<span class="str">'PUT'</span>)
+      ...
+      &lt;button type=<span class="str">"submit"</span> class=<span class="str">"btn btn-primary"</span>&gt;Edit&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+<span class="dir">@endsection</span></code></pre>
+          </div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 编辑表单</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 36 页 ========== -->
+      <section class="page" data-title="Admin: Edit Product (3)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 36 / 38</span>
+          <h1>Admin: Edit Product</h1>
+          <p class="orig-title">原教材标题：Admin: Edit Product · Controller edit / update</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p><code>edit($id)</code> 显示包含编辑表单的视图；<code>update(Request $request, $id)</code> 处理更新，并使用 Product 类验证。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>AdminProductController.php · edit / update</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="kw">public function</span> <span class="fn">edit</span>($id)
+{
+    $viewData = [];
+    $viewData[<span class="str">"title"</span>] = <span class="str">"Admin Page - Edit Product - CSIS 3280 Online Store Demo"</span>;
+    $viewData[<span class="str">"product"</span>] = Product::<span class="fn">findOrFail</span>($id);
+    <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'admin.product.edit'</span>)-&gt;<span class="fn">with</span>(<span class="str">"viewData"</span>,$viewData);
+}
+
+<span class="kw">public function</span> <span class="fn">update</span>(Request $request, $id)
+{
+    Product::<span class="fn">validate</span>($request);
+
+    $ep = Product::<span class="fn">findOrFail</span>($id);
+    $ep-&gt;<span class="fn">setName</span>($request-&gt;<span class="fn">input</span>(<span class="str">'name'</span>));
+    $ep-&gt;<span class="fn">setDescription</span>($request-&gt;<span class="fn">input</span>(<span class="str">'description'</span>));
+    $ep-&gt;<span class="fn">setPrice</span>($request-&gt;<span class="fn">input</span>(<span class="str">'price'</span>));
+
+    <span class="kw">if</span> ($request-&gt;<span class="fn">hasFile</span>(<span class="str">'image'</span>)) {
+        $img = $ep-&gt;<span class="fn">getId</span>() . <span class="str">"."</span> . $request-&gt;<span class="fn">file</span>(<span class="str">'image'</span>)-&gt;<span class="fn">extension</span>();
+        Storage::<span class="fn">disk</span>(<span class="str">'public'</span>)-&gt;<span class="fn">put</span>(
+            $img,
+            <span class="fn">file_get_contents</span>($request-&gt;<span class="fn">file</span>(<span class="str">'image'</span>)-&gt;<span class="fn">getRealPath</span>())
+        );
+        $ep-&gt;<span class="fn">setImage</span>($img);
+    }
+
+    $ep-&gt;<span class="fn">save</span>();
+    <span class="kw">return</span> <span class="fn">redirect</span>()-&gt;<span class="fn">route</span>(<span class="str">'admin.product.index'</span>);
+}</code></pre>
+          </div>
+          <div class="callout tip"><strong>原页批注</strong>更新成功后不返回上一页，而是 <code>redirect</code> 到商品列表页。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · edit / update</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 37 页 ========== -->
+      <section class="page" data-title="Admin: Edit and Delete Product" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 37 / 38</span>
+          <h1>Admin: Edit and Delete Product</h1>
+          <p class="orig-title">原教材标题：Admin: Edit and Delete Product</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页要点</div>
+          <p>添加路由。注意 edit 有两条：一条显示表单，另一条执行更新。再修改控制器处理删除。</p>
+          <div class="code-wrap">
+            <div class="code-label"><span>routes/web.php</span><button class="copy-btn">复制</button></div>
+            <pre><code>Route::<span class="fn">delete</span>(<span class="str">'/admin/products/{id}/delete'</span>,
+    <span class="str">'App\Http\Controllers\Admin\AdminProductController@delete'</span>)
+    -&gt;<span class="fn">name</span>(<span class="str">"admin.product.delete"</span>);
+Route::<span class="fn">get</span>(<span class="str">'/admin/products/{id}/edit'</span>,
+    <span class="str">'App\Http\Controllers\Admin\AdminProductController@edit'</span>)
+    -&gt;<span class="fn">name</span>(<span class="str">"admin.product.edit"</span>);
+Route::<span class="fn">put</span>(<span class="str">'/admin/products/{id}/update'</span>,
+    <span class="str">'App\Http\Controllers\Admin\AdminProductController@update'</span>)
+    -&gt;<span class="fn">name</span>(<span class="str">"admin.product.update"</span>);</code></pre>
+          </div>
+          <div class="code-wrap">
+            <div class="code-label"><span>AdminProductController.php · delete</span><button class="copy-btn">复制</button></div>
+            <pre><code><span class="kw">public function</span> <span class="fn">delete</span>($id)
+{
+    Product::<span class="fn">destroy</span>($id);
+    <span class="kw">return</span> <span class="fn">back</span>();
+}</code></pre>
+          </div>
+          <div class="callout info"><strong>课堂测试</strong>把新增的 Juice Make 先编辑检查，再删除它，以验证 Update 与 Delete 都可用。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 编辑与删除</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+      <!-- ========== 第 38 页 ========== -->
+      <section class="page" data-title="Admin: Edit Product (4)" hidden>
+        <div class="page-head">
+          <span class="page-no">PAGE 38 / 38</span>
+          <h1>Admin: Edit Product</h1>
+          <p class="orig-title">原教材标题：Admin: Edit Product（最终检查截图）</p>
+        </div>
+        <div class="page-body">
+          <div class="block-label">原页内容</div>
+          <p>最后一页要求：编辑所有商品，让它们显示新图片；然后再添加一个新商品。原页为操作后的效果截图。</p>
+          <div class="mock-browser">
+            <div class="mock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="mock-url">localhost:8000/admin/products</span></div>
+            <div class="mock-body">
+              <table class="mock-table">
+                <thead><tr><th>ID</th><th>Name</th><th>Image</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>TV</td><td>1.png</td><td><span class="mock-btn">Edit</span> <span class="mock-btn danger">Delete</span></td></tr>
+                  <tr><td>2</td><td>iPhone</td><td>2.png</td><td><span class="mock-btn">Edit</span> <span class="mock-btn danger">Delete</span></td></tr>
+                  <tr><td>3</td><td>Chromecast</td><td>3.png</td><td><span class="mock-btn">Edit</span> <span class="mock-btn danger">Delete</span></td></tr>
+                  <tr><td>6</td><td>New Product</td><td>6.png</td><td><span class="mock-btn">Edit</span> <span class="mock-btn danger">Delete</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="callout tip"><strong>全课回顾</strong>从 Migration 建表 → Eloquent 模型 → Product 前台展示 → Admin 后台 CRUD → Storage 图片上传，本讲完整走通了一个 Laravel Web 应用的开发链路。</div>
+          <div class="callout info"><strong>资料来源</strong>本讲义逐页对照 <code>Lecture11.pdf</code>（38 页）整理，并参考工作区 <code>starter_1</code>、<code>starter_2.zip</code>、<code>week11_demo.zip</code> 的实际代码校对。原 PDF 截图页以等效界面示意呈现。</div>
+        </div>
+        <div class="page-foot"><span class="mini">Lecture 11 · 结束</span><div class="nav-group"><button data-nav="prev">← 上一页</button><button data-nav="next" disabled>下一页 →</button></div></div>
+        <div class="copyright">© Copyright Bambang and others. NOT FOR DISTRIBUTION</div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const allPages = Array.from(document.querySelectorAll('section.page'));
+      const toc = document.getElementById('toc');
+      const select = document.getElementById('pageSelect');
+      const counter = document.getElementById('counter');
+      const progress = document.getElementById('progress');
+      const sidebar = document.getElementById('sidebar');
+      const menuBtn = document.getElementById('menuBtn');
+      const closeSidebar = document.getElementById('closeSidebar');
+      const tabs = Array.from(document.querySelectorAll('.lecture-tab'));
+      const lectureInfo = {
+        l10: {
+          label: 'Lecture 10',
+          short: 'L10',
+          subtitle: 'Laravel 入门 · PDF p18–p47',
+          sidebar: '原教材目录 · Laravel 部分 30 页',
+          hint: 'Lecture 10 只收录 Laravel 部分；点击目录跳页；键盘 ← / → 也可翻页。',
+          title: 'CSIS 3280 Lecture 10 · Laravel 逐页精讲'
+        },
+        l11: {
+          label: 'Lecture 11',
+          short: 'L11',
+          subtitle: 'Laravel Framework · 逐页对照讲解',
+          sidebar: '原教材目录 · 38 页',
+          hint: '点击目录跳页；键盘 ← / → 也可翻页。',
+          title: 'CSIS 3280 Lecture 11 · Laravel Framework 逐页精讲'
+        }
+      };
+      const currentByLecture = { l10: 1, l11: 1 };
+      let activeLecture = 'l11';
+      let pages = [];
+      let tocLinks = [];
+      let current = 1;
+
+      allPages.forEach(page => {
+        const lecture = page.dataset.lecture === 'l10' ? 'l10' : 'l11';
+        page.dataset.lecture = lecture;
+        page.hidden = true;
+        if (!page.querySelector('.page-foot')) {
+          const foot = document.createElement('div');
+          foot.className = 'page-foot';
+          const mini = document.createElement('span');
+          mini.className = 'mini';
+          mini.textContent = lectureInfo[lecture].label + ' · ' + (page.dataset.title || '');
+          const group = document.createElement('div');
+          group.className = 'nav-group';
+          group.innerHTML = '<button data-nav="prev">← 上一页</button><button data-nav="next">下一页 →</button>';
+          foot.append(mini, group);
+          page.appendChild(foot);
+          const copyright = document.createElement('div');
+          copyright.className = 'copyright';
+          copyright.textContent = '© Copyright Bambang and others. NOT FOR DISTRIBUTION';
+          page.appendChild(copyright);
+        }
+      });
+
+      function hashFor(lecture, n) {
+        return lecture === 'l10' ? '#l10-p' + n : '#p' + n;
+      }
+
+      function parseHash() {
+        let m = location.hash.match(/^#l10-p(\d+)$/);
+        if (m) return { lecture: 'l10', page: Number(m[1]) };
+        m = location.hash.match(/^#p(\d+)$/);
+        if (m) return { lecture: 'l11', page: Number(m[1]) };
+        return { lecture: 'l11', page: 1 };
+      }
+
+      function rebuildToc() {
+        toc.innerHTML = '';
+        select.innerHTML = '';
+        pages.forEach((page, i) => {
+          const n = i + 1;
+          page.dataset.page = String(n);
+          const title = page.dataset.title || 'Untitled';
+
+          const a = document.createElement('a');
+          a.href = hashFor(activeLecture, n);
+          a.dataset.page = String(n);
+          const num = document.createElement('span');
+          num.className = 'n';
+          num.textContent = String(n).padStart(2, '0');
+          const txt = document.createElement('span');
+          txt.textContent = title;
+          a.append(num, txt);
+          toc.appendChild(a);
+
+          const opt = document.createElement('option');
+          opt.value = String(n);
+          opt.textContent = String(n).padStart(2, '0') + ' · ' + title;
+          select.appendChild(opt);
+        });
+        tocLinks = Array.from(toc.querySelectorAll('a'));
+      }
+
+      function updateChrome() {
+        const info = lectureInfo[activeLecture];
+        document.getElementById('lectureLogo').textContent = info.short;
+        document.getElementById('lectureBrand').innerHTML = 'CSIS 3280 · ' + info.label + '<small>' + info.subtitle + '</small>';
+        document.getElementById('sidebarTitle').textContent = info.sidebar;
+        document.getElementById('sidebarHint').textContent = info.hint;
+        document.title = info.title;
+        tabs.forEach(t => t.classList.toggle('active', t.dataset.lecture === activeLecture));
+      }
+
+      function showPage(n, updateHash) {
+        current = Math.min(Math.max(parseInt(n, 10) || 1, 1), pages.length);
+        currentByLecture[activeLecture] = current;
+        allPages.forEach(p => {
+          p.hidden = (p.dataset.lecture !== activeLecture || p.dataset.page !== String(current));
+        });
+        tocLinks.forEach(a => a.classList.toggle('active', Number(a.dataset.page) === current));
+        select.value = String(current);
+        counter.textContent = '第 ' + current + ' / ' + pages.length + ' 页';
+        progress.style.width = (current / pages.length * 100) + '%';
+
+        document.querySelectorAll('[data-nav="prev"]').forEach(b => b.disabled = current === 1);
+        document.querySelectorAll('[data-nav="next"]').forEach(b => b.disabled = current === pages.length);
+
+        const active = tocLinks[current - 1];
+        if (active) active.scrollIntoView({ block: 'nearest' });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+
+        if (updateHash !== false) history.replaceState(null, '', hashFor(activeLecture, current));
+        if (window.innerWidth <= 900) sidebar.classList.remove('open');
+      }
+
+      function switchLecture(lecture, page, updateHash) {
+        if (!lectureInfo[lecture]) return;
+        activeLecture = lecture;
+        pages = allPages.filter(p => p.dataset.lecture === lecture);
+        rebuildToc();
+        updateChrome();
+        showPage(page || currentByLecture[lecture] || 1, updateHash);
+      }
+
+      tabs.forEach(tab => tab.addEventListener('click', () => {
+        switchLecture(tab.dataset.lecture, currentByLecture[tab.dataset.lecture] || 1, true);
+      }));
+
+      document.querySelectorAll('[data-nav="prev"]').forEach(b =>
+        b.addEventListener('click', () => showPage(current - 1))
+      );
+      document.querySelectorAll('[data-nav="next"]').forEach(b =>
+        b.addEventListener('click', () => showPage(current + 1))
+      );
+
+      select.addEventListener('change', e => showPage(Number(e.target.value)));
+
+      toc.addEventListener('click', e => {
+        const a = e.target.closest('a');
+        if (!a) return;
+        e.preventDefault();
+        showPage(Number(a.dataset.page));
+      });
+
+      menuBtn.addEventListener('click', () => {
+        if (window.innerWidth <= 900) {
+          sidebar.classList.toggle('open');
+        } else {
+          document.body.classList.toggle('sidebar-hidden');
+        }
+      });
+
+      closeSidebar.addEventListener('click', () => {
+        if (window.innerWidth <= 900) sidebar.classList.remove('open');
+        else document.body.classList.add('sidebar-hidden');
+      });
+
+      document.addEventListener('keydown', e => {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+        if (e.key === 'ArrowRight') showPage(current + 1);
+        if (e.key === 'ArrowLeft') showPage(current - 1);
+      });
+
+      window.addEventListener('hashchange', () => {
+        const parsed = parseHash();
+        switchLecture(parsed.lecture, parsed.page, false);
+      });
+
+      // 代码块复制
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.closest('.code-wrap').querySelector('pre').textContent;
+          const done = () => {
+            btn.textContent = '已复制';
+            btn.classList.add('done');
+            setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('done'); }, 1300);
+          };
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
+          } else {
+            fallback(text, done);
+          }
+        });
+      });
+
+      function fallback(text, done) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+        document.body.removeChild(ta);
+      }
+
+      const initial = parseHash();
+      switchLecture(initial.lecture, initial.page, false);
+    })();
+  </script>
+</body>
+</html>
