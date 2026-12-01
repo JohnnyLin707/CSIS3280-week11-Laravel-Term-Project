@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CSIS 3280 Lecture 10 / Lecture 11 Laravel 教材逐页中文精讲，含 Lecture10.pdf Laravel 部分与 Lecture11.pdf 全篇导航。">
-  <title>CSIS 3280 Lecture 10 / 11 · Laravel 逐页精讲</title>
+  <meta name="description" content="CSIS 3280 Lecture 10 / Lecture 11 Laravel 教材逐页中文精讲，以及 Week 11 课堂笔记、Term Project 指导书入口。">
+  <title>CSIS 3280 Lecture 10 / 11 · Laravel 逐页精讲 + Week 11 Note</title>
   <style>
     :root {
       --nav-h: 62px;
@@ -571,6 +571,7 @@
     <div class="lecture-tabs" id="lectureTabs" aria-label="讲座教材切换">
       <button class="lecture-tab" data-lecture="l10">Lecture 10</button>
       <button class="lecture-tab active" data-lecture="l11">Lecture 11</button>
+      <button class="lecture-tab" data-lecture="note">Week 11 Note</button>
     </div>
     <div class="brand">
       <span class="logo" id="lectureLogo">L11</span>
@@ -595,6 +596,201 @@
 
   <div class="app">
     <main id="main">
+
+      <!-- ========== Week 11 Note · 课堂文字记录整理，共 10 页 ========== -->
+      <section class="page" data-lecture="note" data-title="期末范围与考试信息" hidden>
+        <div class="page-head"><span class="page-no">NOTE 01 / 10</span><h1>期末范围与考试信息</h1><p class="orig-title">课堂文字记录整理 · 01</p></div>
+        <div class="page-body">
+          <div class="block-label">重点</div>
+          <p class="lead">这周虽然在做 Laravel 12 的 demo，但老师开头和结尾都明确说：期末考试不考 Laravel，而是像 Quiz 2 的扩展版，考 PDO、Twig 模板、CRUD 和认证。</p>
+          <div class="grid cols-2">
+            <div class="card"><h4>期末会考 <span class="badge get">IN</span></h4><ul><li>PDO / prepared statement</li><li>Twig template</li><li>CRUD：Read / Create 为基础，可能扩展 Update / Delete</li><li>Authentication / 登录保护</li><li>类似 Quiz 2 的题型，但功能更多</li></ul></div>
+            <div class="card"><h4>期末不考 <span class="badge delete">OUT</span></h4><ul><li>Laravel framework</li><li>Blade template</li><li>Eloquent ORM</li><li>Migration / Artisan 命令</li></ul></div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>项目</th><th>老师说法</th></tr></thead><tbody><tr><td>考试日期</td><td>December 18</td></tr><tr><td>时长</td><td>记录里说 “two and a half hours”，与 PDF 上的 150 分钟一致。</td></tr><tr><td>题型</td><td>Quiz 2 的 expanded version；已有 read / create，可能再加其他操作。</td></tr><tr><td>建议</td><td>按 Quiz 2 材料复习，并补 Twig、PDO、认证的扩展功能。</td></tr></tbody></table></div>
+          <div class="callout info"><strong>老师原话</strong>Final exam will be like an expansion of your Quiz 2. Laravel will not be in the final exam, but you will work with PDO, Twig template, CRUD and authentication.</div>
+          <h3>文字记录里的词 → 实际术语</h3>
+          <div class="table-wrap"><table><thead><tr><th>识别结果</th><th>实际意思</th></tr></thead><tbody><tr><td>proved / food</td><td>PDO</td></tr><tr><td>tweak template / meat campaign</td><td>Twig template</td></tr><tr><td>lateral</td><td>Laravel</td></tr><tr><td>object original mapping</td><td>Eloquent ORM</td></tr><tr><td>dot EnV / tnp / PNG</td><td><code>.env</code></td></tr><tr><td>star underscore one / two</td><td><code>starter_1.zip</code> / <code>starter_2.zip</code></td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="note" data-title="老师先回顾了什么" hidden>
+        <div class="page-head"><span class="page-no">NOTE 02 / 10</span><h1>老师先回顾了什么</h1><p class="orig-title">课堂文字记录整理 · 02</p></div>
+        <div class="page-body">
+          <div class="block-label">课堂回顾</div>
+          <p class="lead">上周学了创建 Laravel、使用 Blade 模板和显示静态页面。老师提醒：可以从 Model、View 或 Controller 任意一处开始，但最终必须把所有相关部分和 Route 一起更新。</p>
+          <div class="grid cols-2">
+            <div class="card"><h4>关于起始点</h4><ul><li>可以从 M / V / C 任一处开始。</li><li>静态页面可以不需要 Model。</li><li>非静态页面通常需要 Model。</li><li>使用数据库时还要有 Migration。</li><li>还必须更新 Route，页面才能工作。</li></ul></div>
+            <div class="card"><h4>关于表与模型</h4><ul><li>一张表对应一个 Model。</li><li>多张表就要多个 Model。</li><li>表名建议复数，如 <code>products</code>。</li><li>模型类名用单数，如 <code>Product</code>。</li></ul></div>
+          </div>
+          <h3>Laravel 应用步骤</h3>
+          <div class="flow"><div class="flow-node">1<small>Create project</small></div><div class="flow-arrow">→</div><div class="flow-node">2<small>Setup View</small></div><div class="flow-arrow">→</div><div class="flow-node">3<small>Setup Route</small></div><div class="flow-arrow">→</div><div class="flow-node">4<small>Setup Controller</small></div><div class="flow-arrow">→</div><div class="flow-node">5<small>Configure DB</small></div><div class="flow-arrow">→</div><div class="flow-node">6<small>Migration</small></div><div class="flow-arrow">→</div><div class="flow-node">7<small>Eloquent Model</small></div><div class="flow-arrow">→</div><div class="flow-node">8<small>Repeat 2–7</small></div><div class="flow-arrow">→</div><div class="flow-node">9<small>Make auth</small></div></div>
+          <div class="callout info"><strong>Blade vs Twig</strong>老师说 Blade 比 Twig 更简单：文件是 <code>.blade.php</code>，用 <code>@extends</code>、<code>@section</code>、<code>@yield</code>、<code>@foreach</code> 等指令，视图里更少写原生 PHP。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="note" data-title="从零重建 onlineStore" hidden>
+        <div class="page-head"><span class="page-no">NOTE 03 / 10</span><h1>从零重建 onlineStore</h1><p class="orig-title">课堂文字记录整理 · 03</p></div>
+        <div class="page-body">
+          <div class="block-label">现场操作</div>
+          <p class="lead">老师说 “start from scratch”，现场重新创建项目，再用 <code>starter_1.zip</code> 覆盖。</p>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>composer create-project laravel/laravel:^12.0 onlineStore
+cd onlineStore</code></pre></div>
+          <p>解压 Blackboard Week 11 的 <code>starter_1.zip</code>，把 <code>app</code>、<code>config</code>、<code>database</code>、<code>public</code>、<code>resources</code>、<code>routes</code> 等文件夹复制进 <code>onlineStore</code>，覆盖同名文件。</p>
+          <div class="table-wrap"><table><thead><tr><th>starter_1 目录</th><th>作用</th></tr></thead><tbody><tr><td><code>app/Http/Controllers/HomeController.php</code></td><td>Home / About 控制器，传 <code>$viewData</code>。</td></tr><tr><td><code>app/Models/User.php</code></td><td>默认用户模型。</td></tr><tr><td><code>config/database.php</code></td><td>数据库连接配置；默认 SQLite，但老师改 <code>.env</code>。</td></tr><tr><td><code>database/migrations/</code></td><td>默认 users / cache / jobs 迁移。</td></tr><tr><td><code>public/css/app.css</code>, <code>public/img/</code></td><td>自定义样式和三张初始图片。</td></tr><tr><td><code>resources/views/</code></td><td>Home / About、layout 和 footer。</td></tr><tr><td><code>routes/web.php</code></td><td>Home / About 两条路由。</td></tr></tbody></table></div>
+          <div class="callout warn"><strong>Artisan 命令位置</strong>运行任何 <code>php artisan</code> 前，必须先 <code>cd</code> 进 Laravel 项目根目录，因为 <code>artisan</code> 文件在那里。</div>
+          <div class="callout tip"><strong>覆盖策略</strong>老师为了省时间直接全部覆盖；自己做项目时要理解每个文件，而不是盲目覆盖。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="note" data-title="数据库配置与建库" hidden>
+        <div class="page-head"><span class="page-no">NOTE 04 / 10</span><h1>数据库配置与建库</h1><p class="orig-title">课堂文字记录整理 · 04</p></div>
+        <div class="page-body">
+          <div class="block-label">重点</div>
+          <p class="lead">Laravel 支持 MySQL、MariaDB、PostgreSQL、SQLite、SQL Server。老师保留 <code>config/database.php</code> 原样，因为那里已定义各种连接；真正要改的是隐藏文件 <code>.env</code>。</p>
+          <div class="code-wrap"><div class="code-label"><span>.env 数据库连接</span><button class="copy-btn">复制</button></div><pre><code>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=online_store
+DB_USERNAME=root
+DB_PASSWORD=</code></pre></div>
+          <div class="callout warn"><strong>root 只用于本地开发</strong>老师说 XAMPP 本地可以用 <code>root</code> + 空密码；真实项目绝不要这样做，应使用权限受限的数据库用户。</div>
+          <h3>手动创建数据库</h3>
+          <p>确认 XAMPP / MySQL 已启动，打开 MariaDB 命令行：</p>
+          <div class="code-wrap"><div class="code-label"><span>MariaDB / MySQL</span><button class="copy-btn">复制</button></div><pre><code>DROP DATABASE IF EXISTS online_store;
+CREATE DATABASE online_store;
+SHOW DATABASES;</code></pre></div>
+          <div class="callout info"><strong>分号规则</strong>MySQL 命令行里大多数命令要以 <code>;</code> 结尾；但后面的 <code>SOURCE 文件路径</code> 不要加分号。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="note" data-title="Migration 与初始数据" hidden>
+        <div class="page-head"><span class="page-no">NOTE 05 / 10</span><h1>Migration 与初始数据</h1><p class="orig-title">课堂文字记录整理 · 05</p></div>
+        <div class="page-body">
+          <div class="block-label">现场操作</div>
+          <p class="lead">Migration 保存表结构；SQL 文件负责插入初始记录。</p>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:migration create_products_table</code></pre></div>
+          <p>老师提醒：表名用复数 <code>products</code>；重复生成同名 migration 会有不同时间戳，<code>migrate</code> 时按最新时间戳处理。</p>
+          <div class="code-wrap"><div class="code-label"><span>migration 的 up()</span><button class="copy-btn">复制</button></div><pre><code>Schema::create('products', function (Blueprint $table) {
+    $table-&gt;id();
+    $table-&gt;string('name');
+    $table-&gt;text('description');
+    $table-&gt;string('image');
+    $table-&gt;integer('price');
+    $table-&gt;timestamps();
+});</code></pre></div>
+          <div class="code-wrap"><div class="code-label"><span>终端 + MySQL</span><button class="copy-btn">复制</button></div><pre><code>php artisan migrate
+
+USE online_store;
+SHOW TABLES;
+DESCRIBE products;</code></pre></div>
+          <p>迁移后会自动创建 <code>users</code>、<code>cache</code>、<code>jobs</code> 和 <code>products</code> 四张表。<code>DESCRIBE products;</code> 能看到 <code>id / name / description / image / price / created_at / updated_at</code>。</p>
+          <div class="code-wrap"><div class="code-label"><span>MariaDB：导入初始数据</span><button class="copy-btn">复制</button></div><pre><code>USE online_store;
+SOURCE C:/Users/.../starter_1/online_store.sql
+SELECT * FROM products;</code></pre></div>
+          <div class="callout danger"><strong>不要加分号</strong><code>SOURCE ...</code> 后面不要写 <code>;</code>，否则会报错。老师特意提醒：出错可能要从建表/清表重来。</div>
+          <div class="callout tip"><strong>必须有初始数据</strong>老师最后强调：项目里要有 migration，也要有 SQL 初始记录。否则老师打开项目看到空表，什么也演示不了。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="note" data-title="Eloquent Model" hidden>
+        <div class="page-head"><span class="page-no">NOTE 06 / 10</span><h1>Eloquent Model</h1><p class="orig-title">课堂文字记录整理 · 06</p></div>
+        <div class="page-body">
+          <div class="block-label">概念</div>
+          <p class="lead">老师把 Eloquent 和前面的 Repository / DAO 类比：每张表有一个对应 Model；Eloquent 默认假设主键是 <code>id</code>，<code>Product</code> 模型对应 <code>products</code> 表。</p>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:model Product</code></pre></div>
+          <p>生成出来的 <code>app/Models/Product.php</code> 基本是空的，因为 Artisan 不知道字段。老师用 starter_2 提供的 <code>Product.php</code> 覆盖它，里面主要是 getter / setter，并把 <code>HasFactory</code> 注释掉。</p>
+          <div class="table-wrap"><table><thead><tr><th>Eloquent 方法</th><th>用途</th></tr></thead><tbody><tr><td><code>Product::all()</code></td><td>取所有记录</td></tr><tr><td><code>Product::find(1)</code></td><td>按 id 查找</td></tr><tr><td><code>Product::findOrFail(1)</code></td><td>找不到就抛异常</td></tr><tr><td><code>Product::create([...])</code></td><td>新增记录，id 自动生成</td></tr><tr><td><code>Product::destroy(1)</code></td><td>删除记录</td></tr></tbody></table></div>
+          <div class="callout info"><strong>为什么用 getter / setter</strong>直接操作 <code>attributes</code> 或数组也能取值，但会让 Controller 和 View 更复杂；封装成 <code>getName()</code> 之类更易维护。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="note" data-title="Controller 与数据流" hidden>
+        <div class="page-head"><span class="page-no">NOTE 07 / 10</span><h1>Controller 与数据流</h1><p class="orig-title">课堂文字记录整理 · 07</p></div>
+        <div class="page-body">
+          <div class="block-label">现场操作</div>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:controller ProductController</code></pre></div>
+          <p>生成后也是空控制器，老师用 starter_2 的 <code>ProductController.php</code> 覆盖。关键代码：</p>
+          <div class="code-wrap"><div class="code-label"><span>ProductController.php</span><button class="copy-btn">复制</button></div><pre><code>&lt;?php
+namespace App\Http\Controllers;
+
+use App\Models\Product;
+use Illuminate\Http\Request;
+
+class ProductController extends Controller
+{
+    public function index(){
+        $viewData = [];
+        $viewData["title"] = 'Products - CSIS 3280 Online Store Demo';
+        $viewData["subtitle"] = 'List of Products - CSIS 3280 Online Store Demo';
+        $viewData["products"] = Product::all();
+        return view('product.index')-&gt;with("viewData", $viewData);
+    }
+
+    public function show($id){
+        $product = Product::findOrFail($id);
+        $viewData["title"] = $product-&gt;getName() . " - CSIS 3280 Online Store Demo";
+        $viewData["subtitle"] = $product-&gt;getName() . " - CSIS 3280 Online Store Demo";
+        $viewData["product"] = $product;
+        return view('product.show')-&gt;with("viewData", $viewData);
+    }
+}</code></pre></div>
+          <div class="flow"><div class="flow-node">Route<small>/products</small></div><div class="flow-arrow">→</div><div class="flow-node">Controller<small>index()</small></div><div class="flow-arrow">→</div><div class="flow-node">Model<small>Product::all()</small></div><div class="flow-arrow">→</div><div class="flow-node">$viewData<small>title / products</small></div><div class="flow-arrow">→</div><div class="flow-node">Blade<small>product.index</small></div></div>
+          <div class="callout warn"><strong>别忘了 use</strong>Controller 顶部必须写 <code>use App\Models\Product;</code>，否则不知道 <code>Product</code> 是哪个类。</div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="note" data-title="Blade 视图、路由与导航" hidden>
+        <div class="page-head"><span class="page-no">NOTE 08 / 10</span><h1>Blade 视图、路由与导航</h1><p class="orig-title">课堂文字记录整理 · 08</p></div>
+        <div class="page-body">
+          <div class="block-label">现场操作</div>
+          <p class="lead">从 Blackboard 下载 <code>starter_2.zip</code>，解压后复制 <code>app</code>、<code>public</code>、<code>resources</code> 覆盖进项目。它带来 Product 控制器、Product 模型、商品图片、更新后的 layout 和商品视图。</p>
+          <div class="code-wrap"><div class="code-label"><span>product/index.blade.php（节选）</span><button class="copy-btn">复制</button></div><pre><code>@extends('layouts.app')
+@section('title', $viewData["title"])
+@section('subtitle', $viewData["subtitle"])
+@section('content')
+&lt;div class="row"&gt;
+  @foreach ($viewData["products"] as $product)
+  &lt;div class="col-md-4 col-lg-3 mb-2"&gt;
+    &lt;div class="card"&gt;
+      &lt;img src="{{ asset('/img/'.$product-&gt;getImage()) }}" class="card-img-top img-card"&gt;
+      &lt;div class="card-body text-center"&gt;
+        &lt;a href="{{ route('product.show', ['id'=&gt; $product-&gt;getId()]) }}" class="btn bg-primary text-white"&gt;
+          {{ $product-&gt;getName() }}
+        &lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  @endforeach
+&lt;/div&gt;
+@endsection</code></pre></div>
+          <p><code>show.blade.php</code> 用 <code>$viewData['product']-&gt;getImage()</code>、<code>getName()</code>、<code>getPrice()</code>、<code>getDescription()</code> 显示单件商品。</p>
+          <div class="code-wrap"><div class="code-label"><span>routes/web.php 新增</span><button class="copy-btn">复制</button></div><pre><code>Route::get('/products', 'App\Http\Controllers\ProductController@index')-&gt;name("product.index");
+Route::get('/products/{id}', 'App\Http\Controllers\ProductController@show')-&gt;name("product.show");</code></pre></div>
+          <ul><li>在 <code>layouts/app.blade.php</code> 加 Products 链接：<code>{{ route('product.index') }}</code>。</li><li>老师把 Bootstrap 从 6 alpha 改回 <strong>5.3.3</strong>，因为原 layout 的菜单/类在 5.3.3 下更稳定。</li><li>运行 <code>php artisan serve</code>，访问 <code>localhost:8000</code> 检查 Home / About / Products / 详情。</li></ul>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="note" data-title="老师强调的易错点" hidden>
+        <div class="page-head"><span class="page-no">NOTE 09 / 10</span><h1>老师强调的易错点</h1><p class="orig-title">课堂文字记录整理 · 09</p></div>
+        <div class="page-body">
+          <div class="block-label">易错点</div>
+          <div class="table-wrap"><table><thead><tr><th>现象 / 风险</th><th>原因</th><th>解决</th></tr></thead><tbody><tr><td><code>product.index not defined</code></td><td>路由写了但没有 <code>-&gt;name("product.index")</code>。</td><td>给路由命名，Blade 用 <code>route('product.index')</code>。</td></tr><tr><td><code>SOURCE ...</code> 报错</td><td>SOURCE 路径后加了分号。</td><td>SOURCE 命令不要分号；普通 SQL 才要。</td></tr><tr><td>Artisan 命令找不到文件</td><td>没进入 Laravel 项目根目录。</td><td>先 <code>cd onlineStore</code>，确认有 <code>artisan</code>。</td></tr><tr><td>页面数据为空</td><td>只 migrate 了表，没有导入 SQL 初始记录。</td><td>执行 <code>SOURCE .../online_store.sql</code>。</td></tr><tr><td>模型找不到表</td><td>表名和模型名约定不一致。</td><td>表用复数 <code>products</code>，模型用单数 <code>Product</code>。</td></tr><tr><td>真实项目用 root 空密码</td><td>开发习惯被带到生产。</td><td>老师明确说真实项目不要这样做。</td></tr><tr><td>Controller / View 太乱</td><td>直接操作 attributes 或数组。</td><td>用 getter / setter 封装 Model 字段。</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page" data-lecture="note" data-title="下周与期末准备" hidden>
+        <div class="page-head"><span class="page-no">NOTE 10 / 10</span><h1>下周与期末准备</h1><p class="orig-title">课堂文字记录整理 · 10</p></div>
+        <div class="page-body">
+          <div class="block-label">最后提醒</div>
+          <p class="lead">老师说下周会继续扩展 Quiz 2：在 Create / Read 基础上加入 Update / Delete 和 authentication。本周 Laravel demo 是课堂演示，用来展示 MVC 思路，不作为期末范围。</p>
+          <div class="grid cols-2">
+            <div class="card"><h4>期末复习清单</h4><ul><li>PDO prepared statement 与数据库连接</li><li>Twig 模板继承、变量输出、循环</li><li>Read / Create，并准备扩展 Update / Delete</li><li>表单校验与认证流程</li><li>用 Quiz 2 题目做扩展练习</li></ul></div>
+            <div class="card"><h4>本周 Laravel 笔记用途</h4><ul><li>理解 View → Route → Controller → Model → DB 链路</li><li>理解 Migration 与初始数据的重要性</li><li>理解 ORM 与 DAO 的对应关系</li><li>为 Term Project 打基础</li></ul></div>
+          </div>
+          <div class="callout info"><strong>一句话总结</strong>老师带大家从零重建 Laravel 12 的 <code>onlineStore</code>：复制 starter_1 → 配 <code>.env</code> 并建库 → 写 migration 并导入 SQL → 用 Eloquent + Controller + Blade 显示商品列表和详情；但期末考的是 Twig / PDO / CRUD / Auth，不是 Laravel。</div>
+        </div>
+      </section>
 
       <!-- ========== Lecture 10 · Laravel 部分：PDF p18–p47，共 30 页 ========== -->
       <section class="page" data-lecture="l10" data-title="Laravel how to" hidden>
@@ -2472,16 +2668,25 @@ Route::<span class="fn">put</span>(<span class="str">'/admin/products/{id}/updat
           sidebar: '原教材目录 · 38 页',
           hint: '点击目录跳页；键盘 ← / → 也可翻页。',
           title: 'CSIS 3280 Lecture 11 · Laravel Framework 逐页精讲'
+        },
+        note: {
+          label: 'Week 11 Note',
+          short: 'W11',
+          subtitle: '课堂笔记 · 期末说明 + Laravel demo 重建',
+          sidebar: 'Week 11 Note · 10 页',
+          hint: '由课堂文字记录整理；点击目录跳页；键盘 ← / → 也可翻页。',
+          title: 'CSIS 3280 Week 11 · 课堂笔记'
         }
       };
-      const currentByLecture = { l10: 1, l11: 1 };
+      const currentByLecture = { l10: 1, l11: 1, note: 1 };
       let activeLecture = 'l11';
       let pages = [];
       let tocLinks = [];
       let current = 1;
 
       allPages.forEach(page => {
-        const lecture = page.dataset.lecture === 'l10' ? 'l10' : 'l11';
+        const lecture = page.dataset.lecture === 'l10' ? 'l10'
+          : page.dataset.lecture === 'note' ? 'note' : 'l11';
         page.dataset.lecture = lecture;
         page.hidden = true;
         if (!page.querySelector('.page-foot')) {
@@ -2503,12 +2708,16 @@ Route::<span class="fn">put</span>(<span class="str">'/admin/products/{id}/updat
       });
 
       function hashFor(lecture, n) {
-        return lecture === 'l10' ? '#l10-p' + n : '#p' + n;
+        if (lecture === 'l10') return '#l10-p' + n;
+        if (lecture === 'note') return '#note-p' + n;
+        return '#p' + n;
       }
 
       function parseHash() {
         let m = location.hash.match(/^#l10-p(\d+)$/);
         if (m) return { lecture: 'l10', page: Number(m[1]) };
+        m = location.hash.match(/^#note-p(\d+)$/);
+        if (m) return { lecture: 'note', page: Number(m[1]) };
         m = location.hash.match(/^#p(\d+)$/);
         if (m) return { lecture: 'l11', page: Number(m[1]) };
         return { lecture: 'l11', page: 1 };

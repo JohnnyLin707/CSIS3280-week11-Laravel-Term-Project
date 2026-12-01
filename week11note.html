@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CSIS 3280 Week 11 课堂笔记：期末范围说明、Laravel 12 onlineStore 从零重建、数据库配置、Migration、Eloquent、Controller、Blade 与路由。">
+  <title>CSIS 3280 Week 11 · 课堂笔记</title>
+  <style>
+    :root {
+      --nav-h: 58px;
+      --sidebar-w: 280px;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #1f2937;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-soft: #eef2ff;
+      --accent: #0d9488;
+      --accent-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --shadow: 0 18px 46px rgba(15,23,42,.09);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--primary); }
+
+    .topbar {
+      position: fixed; inset: 0 0 auto 0; height: var(--nav-h); z-index: 100;
+      display: flex; align-items: center; gap: 12px; padding: 0 18px;
+      color: #fff;
+      background: linear-gradient(135deg, #1e1b4b, #312e81 55%, #0f766e 145%);
+      box-shadow: 0 8px 24px rgba(15,23,42,.2);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+    .brand .logo {
+      width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px;
+      background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); font-size: 12px;
+    }
+    .brand small { display: block; color: #a7f3d0; font-size: 11px; font-weight: 600; line-height: 1.2; }
+    .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .top-btn, .menu-btn {
+      border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.12); color: #fff;
+      border-radius: 10px; padding: 7px 13px; font-size: 13px; font-weight: 800;
+      text-decoration: none; cursor: pointer; transition: .16s ease; white-space: nowrap;
+    }
+    .top-btn:hover, .menu-btn:hover { background: rgba(255,255,255,.22); }
+    .top-btn.primary { background: linear-gradient(135deg, #0d9488, #4f46e5); border-color: transparent; }
+    .menu-btn { display: none; }
+    #progress { position: fixed; top: var(--nav-h); left: 0; height: 3px; width: 0; background: linear-gradient(90deg, #a7f3d0, #818cf8); z-index: 101; transition: width .2s ease; }
+
+    .sidebar {
+      position: fixed; top: var(--nav-h); bottom: 0; left: 0; width: var(--sidebar-w); z-index: 90;
+      overflow-y: auto; padding: 18px 14px 28px; background: #fff; border-right: 1px solid var(--line);
+      transition: transform .25s ease;
+    }
+    .sidebar-title { margin: 0 6px 12px; color: var(--muted); font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .toc { display: flex; flex-direction: column; gap: 2px; }
+    .toc a {
+      display: flex; align-items: baseline; gap: 9px; padding: 7px 9px; border-radius: 9px;
+      color: #475569; text-decoration: none; font-size: 12.5px; line-height: 1.35; transition: .15s ease;
+    }
+    .toc a:hover { background: var(--primary-soft); color: var(--primary); }
+    .toc a.active { background: var(--primary); color: #fff; font-weight: 700; }
+    .toc a .n { flex: 0 0 24px; color: #94a3b8; font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 800; }
+    .toc a.active .n { color: #c7d2fe; }
+    .sidebar-hint { margin: 16px 8px 0; padding-top: 14px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 11px; }
+
+    .app { margin-left: var(--sidebar-w); padding: calc(var(--nav-h) + 26px) 28px 70px; transition: margin-left .25s ease; }
+    body.sidebar-hidden .app { margin-left: 0; }
+    body.sidebar-hidden .sidebar { transform: translateX(-100%); }
+
+    .hero {
+      max-width: 1060px; margin: 0 auto 22px; padding: 34px 38px; border-radius: var(--radius); color: #fff;
+      background: radial-gradient(circle at 88% 12%, rgba(45,212,191,.34), transparent 32%), linear-gradient(135deg, #1e1b4b, #3730a3 70%, #0f766e 150%);
+      box-shadow: var(--shadow);
+    }
+    .hero .eyebrow { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #c7d2fe; }
+    .hero h1 { margin: 12px 0 6px; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; letter-spacing: -.025em; }
+    .hero p { margin: 6px 0 0; color: #e0e7ff; font-size: 14px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .hero-meta span { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); font-size: 11.5px; font-weight: 700; }
+
+    .section {
+      max-width: 1060px; margin: 0 auto 20px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; scroll-margin-top: calc(var(--nav-h) + 18px);
+    }
+    .section-head { padding: 22px 34px 18px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, #fbfcff); }
+    .section-head .kicker { color: var(--primary); font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .section-head h2 { margin: 4px 0 4px; font-size: 23px; line-height: 1.25; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .section-body { padding: 26px 34px 30px; }
+
+    h3 { font-size: 17px; margin: 24px 0 8px; color: #334155; }
+    h3:first-child { margin-top: 0; }
+    h4 { font-size: 14px; margin: 14px 0 6px; color: var(--primary-dark); }
+    p { margin: 9px 0; }
+    ul, ol { padding-left: 22px; margin: 9px 0; }
+    li { margin: 5px 0; }
+    code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+    p code, li code, td code, th code { padding: 2px 6px; border-radius: 5px; background: var(--surface-2); color: #b91c1c; font-size: .9em; }
+    .lead { font-size: 15px; color: #475569; margin: 0 0 16px; }
+
+    .callout { margin: 15px 0; padding: 14px 16px; border-radius: 12px; border: 1px solid; font-size: 13.5px; }
+    .callout p:first-child { margin-top: 0; }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout.info { background: var(--primary-soft); border-color: #c7d2fe; color: var(--primary-dark); }
+    .callout.tip { background: var(--accent-soft); border-color: #99f6e4; color: #115e59; }
+    .callout.warn { background: var(--warn-soft); border-color: #fde68a; color: var(--warn); }
+    .callout.danger { background: var(--danger-soft); border-color: #fecaca; color: #991b1b; }
+    .callout strong { display: inline-block; margin-right: 6px; }
+
+    .grid { display: grid; gap: 14px; }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .card { padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .card h4 { margin-top: 0; }
+    .card p, .card ul { font-size: 13px; color: #475569; }
+    .card ul { padding-left: 18px; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 900; white-space: nowrap; }
+    .badge.must { background: #dbeafe; color: #1d4ed8; }
+    .badge.no { background: #fee2e2; color: #b91c1b; }
+    .badge.yes { background: #dcfce7; color: #15803d; }
+
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: #334155; font-weight: 800; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fafbff; }
+
+    .code-wrap { position: relative; margin: 13px 0 17px; }
+    .code-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 10px 10px 0 0; background: #1f2937; color: #cbd5e1; font-size: 11.5px; font-weight: 700; }
+    .copy-btn { border: 1px solid #475569; background: #334155; color: #e2e8f0; border-radius: 7px; padding: 2px 9px; font-size: 11px; cursor: pointer; }
+    .copy-btn:hover { background: var(--primary); border-color: var(--primary); }
+    .copy-btn.done { background: var(--accent); border-color: var(--accent); }
+    pre { margin: 0; padding: 15px 17px; background: var(--code-bg); color: var(--code-text); border-radius: 0 0 10px 10px; overflow-x: auto; font-size: 12.4px; line-height: 1.6; tab-size: 2; }
+
+    .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 7px; margin: 16px 0; }
+    .flow-node { flex: 1 1 132px; min-width: 112px; padding: 12px 9px; text-align: center; border: 1px solid #c7d2fe; border-radius: 11px; background: linear-gradient(180deg, #fff, var(--primary-soft)); color: var(--primary-dark); font-weight: 800; font-size: 13px; }
+    .flow-node small { display: block; margin-top: 3px; font-weight: 500; color: var(--muted); font-size: 11px; }
+    .flow-arrow { align-self: center; color: var(--primary); font-weight: 900; }
+
+    .quote { margin: 14px 0; padding: 14px 16px; border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; background: var(--accent-soft); color: #115e59; font-size: 13.5px; }
+
+    .foot { max-width: 1060px; margin: 26px auto 0; color: var(--muted); font-size: 11.5px; text-align: center; }
+
+    @media (max-width: 900px) {
+      .topbar { flex-wrap: wrap; height: auto; min-height: var(--nav-h); padding: 10px 14px; }
+      .brand small { display: none; }
+      .top-actions { margin-left: auto; }
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); box-shadow: 18px 0 50px rgba(15,23,42,.18); }
+      .sidebar.open { transform: translateX(0); }
+      .app { margin-left: 0; padding: calc(var(--nav-h) + 46px) 14px 50px; }
+      .hero, .section-head, .section-body { padding-left: 20px; padding-right: 20px; }
+      .grid.cols-2, .grid.cols-3 { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); }
+    }
+    @media print {
+      .topbar, .sidebar, #progress, .menu-btn, .copy-btn { display: none !important; }
+      .app { margin: 0; padding: 0; }
+      body { background: #fff; }
+      .hero, .section { box-shadow: none; border-color: #cbd5e1; break-inside: avoid; }
+      .section { margin-bottom: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">W11</span>
+      <span>CSIS 3280 · Week 11<small>课堂笔记与期末说明</small></span>
+    </div>
+    <div class="top-actions">
+      <a class="top-btn" href="index.html">← 返回讲义</a>
+      <button class="top-btn primary" id="printBtn">打印 / 存 PDF</button>
+      <button class="menu-btn" id="menuBtn">☰ 目录</button>
+    </div>
+  </header>
+  <div id="progress"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-title">Week 11 · 目录</div>
+    <nav class="toc" id="toc">
+      <a href="#exam"><span class="n">01</span><span>期末范围与考试信息</span></a>
+      <a href="#recap"><span class="n">02</span><span>老师先回顾了什么</span></a>
+      <a href="#rebuild"><span class="n">03</span><span>从零重建 onlineStore</span></a>
+      <a href="#database"><span class="n">04</span><span>数据库配置与建库</span></a>
+      <a href="#migration"><span class="n">05</span><span>Migration 与初始数据</span></a>
+      <a href="#eloquent"><span class="n">06</span><span>Eloquent Model</span></a>
+      <a href="#controller"><span class="n">07</span><span>Controller 与数据流</span></a>
+      <a href="#views"><span class="n">08</span><span>Blade 视图、路由与导航</span></a>
+      <a href="#mistakes"><span class="n">09</span><span>老师强调的易错点</span></a>
+      <a href="#next"><span class="n">10</span><span>下周与期末准备</span></a>
+    </nav>
+    <div class="sidebar-hint">根据课堂文字记录整理，已把语音识别错词校正为课程术语。</div>
+  </aside>
+
+  <div class="app">
+    <div class="hero">
+      <span class="eyebrow">CSIS 3280 · WEEK 11 · LECTURE NOTE</span>
+      <h1>Week 11 课堂笔记</h1>
+      <p>期末范围说明 + Laravel 12 demo 从零重建：starter_1 / starter_2、`.env`、Migration、SQL、Eloquent、Controller、Blade、Route。</p>
+      <div class="hero-meta">
+        <span>期末不考 Laravel</span><span>Quiz 2 扩展版</span><span>Dec 18</span><span>约 2.5 小时 / 150 分钟</span><span>onlineStore 重建</span>
+      </div>
+    </div>
+
+    <!-- 01 -->
+    <section class="section" id="exam">
+      <div class="section-head"><div class="kicker">01 · Exam Info</div><h2>期末范围与考试信息</h2><p>老师开头和结尾都反复澄清了：期末考试不考 Laravel。</p></div>
+      <div class="section-body">
+        <p class="lead">这周虽然在做 Laravel 12 的 demo，但老师明确说期末会像 Quiz 2 的扩展版，考的是 PDO、Twig 模板、CRUD 和认证，而不是 Laravel。</p>
+
+        <div class="grid cols-2">
+          <div class="card">
+            <h4>期末会考 <span class="badge must">IN</span></h4>
+            <ul>
+              <li>PDO / prepared statement</li>
+              <li>Twig template</li>
+              <li>CRUD 操作：Read / Create 为基础，可能扩展到 Update / Delete</li>
+              <li>Authentication / 登录保护</li>
+              <li>类似 Quiz 2 的题型，但功能更多</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>期末不考 <span class="badge no">OUT</span></h4>
+            <ul>
+              <li>Laravel framework</li>
+              <li>Blade template（本周课堂讲了，但不进期末）</li>
+              <li>Eloquent ORM</li>
+              <li>Migration / Artisan 命令</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>项目</th><th>老师说法</th></tr></thead>
+            <tbody>
+              <tr><td>考试日期</td><td>December 18</td></tr>
+              <tr><td>时长</td><td>记录里说 “two and a half hours”，与 PDF 上的 150 分钟一致。</td></tr>
+              <tr><td>题型</td><td>Quiz 2 的 expanded version；已有 read / create，可能再加其他操作。</td></tr>
+              <tr><td>建议</td><td>按 Quiz 2 的准备材料复习，并补上 Twig、PDO、认证的扩展功能。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="quote">老师强调：Final exam will be like an expansion of your Quiz 2. Laravel will not be in the final exam, but you will work with PDO, Twig template, CRUD and authentication.</div>
+
+        <h3>文字记录里的词 → 实际课程术语</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>记录里的识别结果</th><th>实际意思</th></tr></thead>
+            <tbody>
+              <tr><td>proved / food</td><td>PDO</td></tr>
+              <tr><td>tweak template / meat campaign</td><td>Twig template</td></tr>
+              <tr><td>lateral / lateral application</td><td>Laravel / Laravel application</td></tr>
+              <tr><td>object original mapping</td><td>Eloquent ORM（Object Relational Mapping）</td></tr>
+              <tr><td>dot EnV / tnp / PNG</td><td><code>.env</code> 文件</td></tr>
+              <tr><td>star underscore one / two</td><td><code>starter_1.zip</code> / <code>starter_2.zip</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="section" id="recap">
+      <div class="section-head"><div class="kicker">02 · Recap</div><h2>老师先回顾了什么</h2><p>进入重建 demo 之前，老师先用一页 slide 回顾了 Laravel 应用的搭建逻辑。</p></div>
+      <div class="section-body">
+        <p class="lead">上周学了：创建 Laravel 项目、使用 Blade 模板、显示静态页面。老师提醒：可以从 Model、View 或 Controller 任意一处开始，但最终必须把所有相关部分和 Route 一起更新。</p>
+
+        <div class="grid cols-2">
+          <div class="card">
+            <h4>关于起始点</h4>
+            <ul>
+              <li>可以从 M / V / C 任一处开始。</li>
+              <li>静态页面可以不需要 Model。</li>
+              <li>非静态页面通常需要 Model。</li>
+              <li>使用数据库时还要有 Migration。</li>
+              <li>还必须更新 Route，页面才能工作。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>关于表与模型</h4>
+            <ul>
+              <li>一张表对应一个 Model。</li>
+              <li>多张表就要多个 Model。</li>
+              <li>表名建议复数，如 <code>products</code>。</li>
+              <li>模型类名用单数，如 <code>Product</code>。</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>老师给出的 Laravel 应用步骤</h3>
+        <div class="flow">
+          <div class="flow-node">1<small>Create project</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">2<small>Setup View</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">3<small>Setup Route</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">4<small>Setup Controller</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">5<small>Configure DB</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">6<small>Migration</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">7<small>Eloquent Model</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">8<small>Repeat 2–7</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">9<small>Make auth</small></div>
+        </div>
+
+        <div class="callout info"><strong>Blade vs Twig</strong>老师说 Blade 比 Twig 更简单：文件仍是 <code>.blade.php</code>，但用 <code>@extends</code>、<code>@section</code>、<code>@yield</code>、<code>@foreach</code> 这类指令，视图里可以更少写原生 PHP。</div>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="section" id="rebuild">
+      <div class="section-head"><div class="kicker">03 · Rebuild</div><h2>从零重建 onlineStore</h2><p>老师说“start from scratch”，所以现场重新创建项目，再用 starter 覆盖。</p></div>
+      <div class="section-body">
+        <div class="code-wrap"><div class="code-label"><span>终端：创建 Laravel 12 项目</span><button class="copy-btn">复制</button></div><pre><code>composer create-project laravel/laravel:^12.0 onlineStore
+cd onlineStore</code></pre></div>
+        <p>然后从 Blackboard 的 Week 11 下载 <code>starter_1.zip</code>，解压后会看到 <code>app</code>、<code>config</code>、<code>database</code>、<code>public</code>、<code>resources</code>、<code>routes</code> 等文件夹。把这些内容复制进新建的 <code>onlineStore</code>，覆盖同名文件。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>starter_1 里的目录</th><th>作用</th></tr></thead>
+            <tbody>
+              <tr><td><code>app/Http/Controllers/HomeController.php</code></td><td>Home / About 的控制器，给 View 传 <code>$viewData</code>。</td></tr>
+              <tr><td><code>app/Models/User.php</code></td><td>Laravel 默认用户模型。</td></tr>
+              <tr><td><code>config/database.php</code></td><td>数据库连接配置；默认 SQLite，但老师不改这里。</td></tr>
+              <tr><td><code>database/migrations/</code></td><td>默认 users / cache / jobs 迁移文件。</td></tr>
+              <tr><td><code>public/css/app.css</code>, <code>public/img/</code></td><td>自定义样式和三张初始图片。</td></tr>
+              <tr><td><code>resources/views/</code></td><td>Home / About 页面、layout 和 footer。</td></tr>
+              <tr><td><code>routes/web.php</code></td><td>Home / About 两条路由。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn"><strong>Artisan 命令位置</strong>运行任何 <code>php artisan</code> 命令前，必须先 <code>cd</code> 进入 Laravel 项目根目录，因为 <code>artisan</code> 文件在那里。</div>
+        <div class="callout tip"><strong>覆盖策略</strong>老师为了省时间，直接把 starter_1 全部复制覆盖进项目；实际自己的项目里应理解每个文件的作用，而不是盲目覆盖。</div>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="section" id="database">
+      <div class="section-head"><div class="kicker">04 · Database</div><h2>数据库配置与建库</h2><p>老师强调：配置写在 <code>.env</code>，数据库要自己创建。</p></div>
+      <div class="section-body">
+        <p class="lead">Laravel 支持 MySQL、MariaDB、PostgreSQL、SQLite、SQL Server。老师保留 <code>config/database.php</code> 原样，因为那里已经定义了各种连接；真正要改的是隐藏文件 <code>.env</code>。</p>
+
+        <div class="code-wrap"><div class="code-label"><span>.env 数据库连接</span><button class="copy-btn">复制</button></div><pre><code>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=online_store
+DB_USERNAME=root
+DB_PASSWORD=</code></pre></div>
+
+        <div class="callout warn"><strong>root 只用于本地开发</strong>老师说 XAMPP 本地环境可以用 <code>root</code> + 空密码，但真实项目绝不要这样用，应该用权限受限的数据库用户。</div>
+
+        <h3>手动创建数据库</h3>
+        <p>先确认 XAMPP / MySQL 已启动，打开 MariaDB 命令行，执行：</p>
+        <div class="code-wrap"><div class="code-label"><span>MariaDB / MySQL</span><button class="copy-btn">复制</button></div><pre><code>DROP DATABASE IF EXISTS online_store;
+CREATE DATABASE online_store;
+SHOW DATABASES;</code></pre></div>
+        <div class="callout info"><strong>分号规则</strong>MySQL 命令行里大多数命令要以 <code>;</code> 结尾；但后面演示的 <code>SOURCE 文件路径</code> 不要加分号。</div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="section" id="migration">
+      <div class="section-head"><div class="kicker">05 · Migration & SQL</div><h2>Migration 与初始数据</h2><p>Migration 保存表结构；SQL 文件负责插入初始记录。</p></div>
+      <div class="section-body">
+        <h3>1. 生成 products 迁移文件</h3>
+        <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:migration create_products_table</code></pre></div>
+        <p>老师提醒：表名用复数 <code>products</code>；如果重复生成同名 migration，会有不同时间戳，<code>migrate</code> 时按最新时间戳处理。</p>
+
+        <h3>2. 编辑 up() 里的字段</h3>
+        <div class="code-wrap"><div class="code-label"><span>migration 的 up()</span><button class="copy-btn">复制</button></div><pre><code>Schema::create('products', function (Blueprint $table) {
+    $table-&gt;id();
+    $table-&gt;string('name');
+    $table-&gt;text('description');
+    $table-&gt;string('image');
+    $table-&gt;integer('price');
+    $table-&gt;timestamps();
+});</code></pre></div>
+
+        <h3>3. 执行迁移并检查</h3>
+        <div class="code-wrap"><div class="code-label"><span>终端 + MySQL</span><button class="copy-btn">复制</button></div><pre><code>php artisan migrate
+
+USE online_store;
+SHOW TABLES;
+DESCRIBE products;</code></pre></div>
+        <p>执行后会自动创建 <code>users</code>、<code>cache</code>、<code>jobs</code> 和 <code>products</code> 四张表。<code>DESCRIBE products;</code> 能看到 <code>id / name / description / image / price / created_at / updated_at</code>。</p>
+
+        <h3>4. 导入 online_store.sql</h3>
+        <p>starter_1 里有 <code>online_store.sql</code>，里面是 INSERT 语句。老师演示用 <code>SOURCE</code> 执行：</p>
+        <div class="code-wrap"><div class="code-label"><span>MariaDB</span><button class="copy-btn">复制</button></div><pre><code>USE online_store;
+SOURCE C:/Users/.../starter_1/online_store.sql
+SELECT * FROM products;</code></pre></div>
+        <div class="callout danger"><strong>不要加分号</strong><code>SOURCE ...</code> 后面不要写 <code>;</code>，否则会报错。老师特意提醒：如果出错，可能要从建表/清表重来。</div>
+        <div class="callout tip"><strong>必须有初始数据</strong>老师最后强调：项目里要有 migration，也要有 SQL 初始记录。否则老师打开项目看到空表，什么也演示不了。</div>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section class="section" id="eloquent">
+      <div class="section-head"><div class="kicker">06 · Eloquent</div><h2>Eloquent Model</h2><p>用 Model 代替手写 DAO，与数据库表交互。</p></div>
+      <div class="section-body">
+        <p class="lead">老师把 Eloquent 和前面的 Repository / DAO 做类比：每张表有一个对应 Model；Eloquent 默认假设主键是 <code>id</code>，<code>Product</code> 模型对应 <code>products</code> 表。</p>
+
+        <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:model Product</code></pre></div>
+        <p>生成出来的 <code>app/Models/Product.php</code> 基本是空的，因为 Artisan 不知道字段。老师用 starter_2 里提供的 <code>Product.php</code> 覆盖它，里面主要是 getter / setter，并把 <code>HasFactory</code> 注释掉。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Eloquent 方法</th><th>用途</th></tr></thead>
+            <tbody>
+              <tr><td><code>Product::all()</code></td><td>取所有记录</td></tr>
+              <tr><td><code>Product::find(1)</code></td><td>按 id 查找</td></tr>
+              <tr><td><code>Product::findOrFail(1)</code></td><td>找不到就抛异常</td></tr>
+              <tr><td><code>Product::create([...])</code></td><td>新增记录，id 自动生成</td></tr>
+              <tr><td><code>Product::destroy(1)</code></td><td>删除记录</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout info"><strong>为什么用 getter / setter</strong>直接用 <code>$product-&gt;attributes['name']</code> 或关联数组也能取值，但会让 Controller 和 View 更复杂；封装成 <code>getName()</code> 之类更易维护。</div>
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section class="section" id="controller">
+      <div class="section-head"><div class="kicker">07 · Controller</div><h2>Controller 与数据流</h2><p>Controller 从 Model 取数，整理成 <code>$viewData</code> 再交给 View。</p></div>
+      <div class="section-body">
+        <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:controller ProductController</code></pre></div>
+        <p>生成后也是空控制器，老师用 starter_2 的 <code>ProductController.php</code> 覆盖。关键代码：</p>
+
+        <div class="code-wrap"><div class="code-label"><span>ProductController.php</span><button class="copy-btn">复制</button></div><pre><code>&lt;?php
+namespace App\Http\Controllers;
+
+use App\Models\Product;
+use Illuminate\Http\Request;
+
+class ProductController extends Controller
+{
+    public function index(){
+        $viewData = [];
+        $viewData["title"] = 'Products - CSIS 3280 Online Store Demo';
+        $viewData["subtitle"] = 'List of Products - CSIS 3280 Online Store Demo';
+        $viewData["products"] = Product::all();
+        return view('product.index')-&gt;with("viewData", $viewData);
+    }
+
+    public function show($id){
+        $product = Product::findOrFail($id);
+        $viewData["title"] = $product-&gt;getName() . " - CSIS 3280 Online Store Demo";
+        $viewData["subtitle"] = $product-&gt;getName() . " - CSIS 3280 Online Store Demo";
+        $viewData["product"] = $product;
+        return view('product.show')-&gt;with("viewData", $viewData);
+    }
+}</code></pre></div>
+
+        <div class="flow">
+          <div class="flow-node">Route<small>/products</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">ProductController<small>index()</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">Product Model<small>Product::all()</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">$viewData<small>title / subtitle / products</small></div><div class="flow-arrow">→</div>
+          <div class="flow-node">Blade View<small>product.index</small></div>
+        </div>
+        <div class="callout warn"><strong>别忘了 use</strong>Controller 顶部必须写 <code>use App\Models\Product;</code>，否则不知道 <code>Product</code> 是哪个类。</div>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section class="section" id="views">
+      <div class="section-head"><div class="kicker">08 · Blade & Routes</div><h2>Blade 视图、路由与导航</h2><p>starter_2 提供商品视图，Route 负责把 URL 接到 Controller。</p></div>
+      <div class="section-body">
+        <p class="lead">从 Blackboard 下载 <code>starter_2.zip</code>，解压后复制 <code>app</code>、<code>public</code>、<code>resources</code> 覆盖进项目。它带来：Product 控制器、Product 模型、商品图片、更新后的 layout，以及 <code>product/index.blade.php</code> 和 <code>product/show.blade.php</code>。</p>
+
+        <h3>1. 商品列表：<code>@foreach</code></h3>
+        <div class="code-wrap"><div class="code-label"><span>product/index.blade.php（节选）</span><button class="copy-btn">复制</button></div><pre><code>@extends('layouts.app')
+@section('title', $viewData["title"])
+@section('subtitle', $viewData["subtitle"])
+@section('content')
+&lt;div class="row"&gt;
+  @foreach ($viewData["products"] as $product)
+  &lt;div class="col-md-4 col-lg-3 mb-2"&gt;
+    &lt;div class="card"&gt;
+      &lt;img src="{{ asset('/img/'.$product-&gt;getImage()) }}" class="card-img-top img-card"&gt;
+      &lt;div class="card-body text-center"&gt;
+        &lt;a href="{{ route('product.show', ['id'=&gt; $product-&gt;getId()]) }}" class="btn bg-primary text-white"&gt;
+          {{ $product-&gt;getName() }}
+        &lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  @endforeach
+&lt;/div&gt;
+@endsection</code></pre></div>
+
+        <h3>2. 商品详情：<code>findOrFail</code></h3>
+        <p><code>show.blade.php</code> 用 <code>$viewData['product']-&gt;getImage()</code>、<code>getName()</code>、<code>getPrice()</code>、<code>getDescription()</code> 显示单件商品。</p>
+
+        <h3>3. 添加两条路由</h3>
+        <div class="code-wrap"><div class="code-label"><span>routes/web.php</span><button class="copy-btn">复制</button></div><pre><code>Route::get('/products', 'App\Http\Controllers\ProductController@index')-&gt;name("product.index");
+Route::get('/products/{id}', 'App\Http\Controllers\ProductController@show')-&gt;name("product.show");</code></pre></div>
+
+        <h3>4. 修改导航与 Bootstrap</h3>
+        <ul>
+          <li>在 <code>layouts/app.blade.php</code> 加 Products 链接：<code>{{ route('product.index') }}</code>。</li>
+          <li>老师把 Bootstrap 从 6 alpha 改回 <strong>5.3.3</strong>，因为原 layout 的菜单/类在 5.3.3 下更稳定。</li>
+        </ul>
+
+        <h3>5. 运行验证</h3>
+        <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan serve</code></pre></div>
+        <p>浏览器访问 <code>localhost:8000</code>，依次检查 Home、About、Products 列表和商品详情页。</p>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section class="section" id="mistakes">
+      <div class="section-head"><div class="kicker">09 · Pitfalls</div><h2>老师强调的易错点</h2><p>这些都是课堂现场踩过或特意提醒的坑。</p></div>
+      <div class="section-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>现象 / 风险</th><th>原因</th><th>解决</th></tr></thead>
+            <tbody>
+              <tr><td><code>product.index not defined</code></td><td>路由写了，但没有链式 <code>-&gt;name("product.index")</code>。</td><td>给路由命名，Blade 里用 <code>route('product.index')</code>。</td></tr>
+              <tr><td><code>SOURCE ...</code> 报错</td><td>在 SOURCE 路径后加了分号。</td><td>SOURCE 命令不要分号；普通 SQL 命令才要分号。</td></tr>
+              <tr><td>Artisan 命令找不到文件</td><td>没有进入 Laravel 项目根目录。</td><td>先 <code>cd onlineStore</code>，确认当前目录有 <code>artisan</code>。</td></tr>
+              <tr><td>页面数据为空</td><td>只 migrate 了表，没有导入 SQL 初始记录。</td><td>执行 <code>SOURCE .../online_store.sql</code>。</td></tr>
+              <tr><td>模型找不到表</td><td>表名和模型名约定不一致。</td><td>表用复数 <code>products</code>，模型用单数 <code>Product</code>。</td></tr>
+              <tr><td>真实项目用 root 空密码</td><td>开发环境习惯被带到生产。</td><td>老师明确说真实项目不要这样做。</td></tr>
+              <tr><td>Controller / View 太乱</td><td>直接操作 attributes 或数组。</td><td>用 getter / setter 封装 Model 字段。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="section" id="next">
+      <div class="section-head"><div class="kicker">10 · Next</div><h2>下周与期末准备</h2><p>课堂最后回到期末考试：Laravel 不考，但要会 Twig / PDO / CRUD / Auth。</p></div>
+      <div class="section-body">
+        <p class="lead">老师说下周会继续扩展 Quiz 2：在已有的 Create / Read 基础上加入 Update / Delete 和 authentication。本周 Laravel demo 是课堂演示，用来展示 MVC 思路，不作为期末范围。</p>
+
+        <div class="grid cols-2">
+          <div class="card">
+            <h4>期末复习清单</h4>
+            <ul>
+              <li>PDO prepared statement 与数据库连接</li>
+              <li>Twig 模板继承、变量输出、循环</li>
+              <li>Read / Create，并准备扩展 Update / Delete</li>
+              <li>表单校验与认证流程</li>
+              <li>用 Quiz 2 题目做扩展练习</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>本周 Laravel 笔记用途</h4>
+            <ul>
+              <li>理解“View → Route → Controller → Model → DB”的链路</li>
+              <li>理解 Migration 与初始数据的重要性</li>
+              <li>理解 ORM 与 DAO 的对应关系</li>
+              <li>为 Term Project 打基础</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout info"><strong>一句话总结本周</strong>老师带大家从零重建了 Laravel 12 的 <code>onlineStore</code>：复制 starter_1 → 配 <code>.env</code> 并建库 → 写 migration 并导入 SQL → 用 Eloquent + Controller + Blade 显示商品列表和详情；但期末考的是 Twig / PDO / CRUD / Auth，不是 Laravel。</div>
+      </div>
+    </section>
+
+    <div class="foot">Week 11 Note · 根据课堂文字记录整理 · 已校正语音识别错词</div>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const menuBtn = document.getElementById('menuBtn');
+      const links = Array.from(document.querySelectorAll('.toc a'));
+      const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+      const progress = document.getElementById('progress');
+
+      menuBtn.addEventListener('click', () => {
+        if (window.innerWidth <= 900) sidebar.classList.toggle('open');
+        else document.body.classList.toggle('sidebar-hidden');
+      });
+
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+      }
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => { if (entry.isIntersecting) setActive(entry.target.id); });
+      }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => observer.observe(s));
+
+      function updateProgress() {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.closest('.code-wrap').querySelector('pre').textContent;
+          const done = () => {
+            btn.textContent = '已复制';
+            btn.classList.add('done');
+            setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('done'); }, 1300);
+          };
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
+          } else { fallback(text, done); }
+        });
+      });
+      function fallback(text, done) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+        document.body.removeChild(ta);
+      }
+
+      setActive('exam');
+    })();
+  </script>
+</body>
+</html>
