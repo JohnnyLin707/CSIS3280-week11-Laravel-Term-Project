@@ -63,6 +63,7 @@
     }
     .top-btn:hover, .menu-btn:hover { background: rgba(255,255,255,.22); }
     .top-btn.primary { background: linear-gradient(135deg, #0d9488, #4f46e5); border-color: transparent; }
+    .top-btn.case-btn { background: linear-gradient(135deg, #f59e0b, #dc2626); border-color: transparent; }
     .menu-btn { display: none; }
     #progress { position: fixed; top: var(--nav-h); left: 0; height: 3px; width: 0; background: linear-gradient(90deg, #a7f3d0, #818cf8); z-index: 101; transition: width .2s ease; }
 
@@ -216,6 +217,7 @@
     </div>
     <div class="top-actions">
       <a class="top-btn" href="index.html">← 返回讲义</a>
+      <a class="top-btn case-btn" href="term-project-case1.html">实战案例 1 →</a>
       <button class="top-btn primary" id="printBtn">打印 / 存 PDF</button>
       <button class="menu-btn" id="menuBtn">☰ 目录</button>
     </div>
@@ -323,6 +325,8 @@
 
         <h3>推荐主题一句话描述</h3>
         <p>一个面向 CSIS 学生的课程资源分享平台：普通用户浏览和搜索资源，管理员管理分类、资源与用户，并在资源详情页通过第三方天气 API 显示适合学习的本地天气提示。</p>
+
+        <div class="callout info"><strong>实战案例 1</strong>如果你想做一个更贴近家庭场景、单人也能稳稳完成的项目，可以直接打开 <a href="term-project-case1.html"><strong>家庭午餐/晚餐计划 + 购物清单系统实战教程</strong></a>。里面包含数据库设计、食物 seed 数据、CRUD、角色权限、TheMealDB API 和演示脚本。</div>
 
         <div class="flow">
           <div class="flow-node">Home<small>公开浏览资源</small></div><div class="flow-arrow">→</div>

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CSIS 3280 Term Project 实战案例 1：家庭午餐/晚餐计划 + 购物清单系统，Laravel 12 从零搭建教程。">
+  <title>CSIS 3280 Term Project · 实战案例 1</title>
+  <style>
+    :root {
+      --nav-h: 58px;
+      --sidebar-w: 286px;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #1f2937;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-soft: #eef2ff;
+      --accent: #0d9488;
+      --accent-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --code-bg: #111827;
+      --code-text: #e5e7eb;
+      --shadow: 0 18px 46px rgba(15,23,42,.09);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--primary); }
+
+    .topbar {
+      position: fixed; inset: 0 0 auto 0; height: var(--nav-h); z-index: 100;
+      display: flex; align-items: center; gap: 12px; padding: 0 18px;
+      color: #fff;
+      background: linear-gradient(135deg, #1e1b4b, #312e81 55%, #0f766e 145%);
+      box-shadow: 0 8px 24px rgba(15,23,42,.2);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+    .brand .logo {
+      width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px;
+      background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); font-size: 12px;
+    }
+    .brand small { display: block; color: #a7f3d0; font-size: 11px; font-weight: 600; line-height: 1.2; }
+    .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .top-btn, .menu-btn {
+      border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.12); color: #fff;
+      border-radius: 10px; padding: 7px 13px; font-size: 13px; font-weight: 800;
+      text-decoration: none; cursor: pointer; transition: .16s ease; white-space: nowrap;
+    }
+    .top-btn:hover, .menu-btn:hover { background: rgba(255,255,255,.22); }
+    .top-btn.primary { background: linear-gradient(135deg, #0d9488, #4f46e5); border-color: transparent; }
+    .menu-btn { display: none; }
+    #progress { position: fixed; top: var(--nav-h); left: 0; height: 3px; width: 0; background: linear-gradient(90deg, #a7f3d0, #818cf8); z-index: 101; transition: width .2s ease; }
+
+    .sidebar {
+      position: fixed; top: var(--nav-h); bottom: 0; left: 0; width: var(--sidebar-w); z-index: 90;
+      overflow-y: auto; padding: 18px 14px 28px; background: #fff; border-right: 1px solid var(--line);
+      transition: transform .25s ease;
+    }
+    .sidebar-title { margin: 0 6px 12px; color: var(--muted); font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .toc { display: flex; flex-direction: column; gap: 2px; }
+    .toc a {
+      display: flex; align-items: baseline; gap: 9px; padding: 7px 9px; border-radius: 9px;
+      color: #475569; text-decoration: none; font-size: 12.5px; line-height: 1.35; transition: .15s ease;
+    }
+    .toc a:hover { background: var(--primary-soft); color: var(--primary); }
+    .toc a.active { background: var(--primary); color: #fff; font-weight: 700; }
+    .toc a .n { flex: 0 0 24px; color: #94a3b8; font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 800; }
+    .toc a.active .n { color: #c7d2fe; }
+    .sidebar-hint { margin: 16px 8px 0; padding-top: 14px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 11px; }
+
+    .app { margin-left: var(--sidebar-w); padding: calc(var(--nav-h) + 26px) 28px 70px; transition: margin-left .25s ease; }
+    body.sidebar-hidden .app { margin-left: 0; }
+    body.sidebar-hidden .sidebar { transform: translateX(-100%); }
+
+    .hero {
+      max-width: 1080px; margin: 0 auto 22px; padding: 34px 38px; border-radius: var(--radius); color: #fff;
+      background: radial-gradient(circle at 88% 12%, rgba(45,212,191,.34), transparent 32%), linear-gradient(135deg, #1e1b4b, #3730a3 70%, #0f766e 150%);
+      box-shadow: var(--shadow);
+    }
+    .hero .eyebrow { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #c7d2fe; }
+    .hero h1 { margin: 12px 0 6px; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; letter-spacing: -.025em; }
+    .hero p { margin: 6px 0 0; color: #e0e7ff; font-size: 14px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .hero-meta span { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); font-size: 11.5px; font-weight: 700; }
+
+    .section {
+      max-width: 1080px; margin: 0 auto 20px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; scroll-margin-top: calc(var(--nav-h) + 18px);
+    }
+    .section-head { padding: 22px 34px 18px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, #fbfcff); }
+    .section-head .kicker { color: var(--primary); font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .section-head h2 { margin: 4px 0 4px; font-size: 23px; line-height: 1.25; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .section-body { padding: 26px 34px 30px; }
+
+    h3 { font-size: 17px; margin: 24px 0 8px; color: #334155; }
+    h3:first-child { margin-top: 0; }
+    h4 { font-size: 14px; margin: 14px 0 6px; color: var(--primary-dark); }
+    p { margin: 9px 0; }
+    ul, ol { padding-left: 22px; margin: 9px 0; }
+    li { margin: 5px 0; }
+    code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+    p code, li code, td code, th code { padding: 2px 6px; border-radius: 5px; background: var(--surface-2); color: #b91c1c; font-size: .9em; }
+    .lead { font-size: 15px; color: #475569; margin: 0 0 16px; }
+
+    .callout { margin: 15px 0; padding: 14px 16px; border-radius: 12px; border: 1px solid; font-size: 13.5px; }
+    .callout p:first-child { margin-top: 0; }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout.info { background: var(--primary-soft); border-color: #c7d2fe; color: var(--primary-dark); }
+    .callout.tip { background: var(--accent-soft); border-color: #99f6e4; color: #115e59; }
+    .callout.warn { background: var(--warn-soft); border-color: #fde68a; color: var(--warn); }
+    .callout.danger { background: var(--danger-soft); border-color: #fecaca; color: #991b1b; }
+    .callout strong { display: inline-block; margin-right: 6px; }
+
+    .grid { display: grid; gap: 14px; }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .card { padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .card h4 { margin-top: 0; }
+    .card p, .card ul { font-size: 13px; color: #475569; }
+    .card ul { padding-left: 18px; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 900; white-space: nowrap; }
+    .badge.get { background: #dbeafe; color: #1d4ed8; }
+    .badge.post { background: #dcfce7; color: #15803d; }
+    .badge.put { background: #fef3c7; color: #b45309; }
+    .badge.delete { background: #fee2e2; color: #b91c1b; }
+
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); color: #334155; font-weight: 800; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fafbff; }
+
+    .code-wrap { position: relative; margin: 13px 0 17px; }
+    .code-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 10px 10px 0 0; background: #1f2937; color: #cbd5e1; font-size: 11.5px; font-weight: 700; }
+    .copy-btn { border: 1px solid #475569; background: #334155; color: #e2e8f0; border-radius: 7px; padding: 2px 9px; font-size: 11px; cursor: pointer; }
+    .copy-btn:hover { background: var(--primary); border-color: var(--primary); }
+    .copy-btn.done { background: var(--accent); border-color: var(--accent); }
+    pre { margin: 0; padding: 15px 17px; background: var(--code-bg); color: var(--code-text); border-radius: 0 0 10px 10px; overflow-x: auto; font-size: 12.4px; line-height: 1.6; tab-size: 2; }
+
+    .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 7px; margin: 16px 0; }
+    .flow-node { flex: 1 1 132px; min-width: 112px; padding: 12px 9px; text-align: center; border: 1px solid #c7d2fe; border-radius: 11px; background: linear-gradient(180deg, #fff, var(--primary-soft)); color: var(--primary-dark); font-weight: 800; font-size: 13px; }
+    .flow-node small { display: block; margin-top: 3px; font-weight: 500; color: var(--muted); font-size: 11px; }
+    .flow-arrow { align-self: center; color: var(--primary); font-weight: 900; }
+
+    .step { position: relative; padding: 16px 18px 16px 56px; margin: 12px 0; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .step .no { position: absolute; left: 15px; top: 16px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--primary); color: #fff; font-size: 12px; font-weight: 900; }
+    .step h4 { margin: 0 0 4px; font-size: 15px; }
+    .step ul, .step ol { margin-bottom: 0; }
+
+    .erd { margin: 16px 0; padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: #fbfcff; overflow-x: auto; }
+    .erd svg { width: 100%; min-width: 720px; height: auto; display: block; }
+
+    .tree { padding: 15px 17px; border-radius: 12px; background: #0f172a; color: #cbd5e1; font-family: Consolas, Menlo, monospace; font-size: 12px; line-height: 1.7; overflow-x: auto; white-space: pre; }
+    .tree b { color: #93c5fd; }
+    .tree i { color: #6ee7b7; font-style: normal; }
+
+    .foot { max-width: 1080px; margin: 26px auto 0; color: var(--muted); font-size: 11.5px; text-align: center; }
+
+    @media (max-width: 900px) {
+      .topbar { flex-wrap: wrap; height: auto; min-height: var(--nav-h); padding: 10px 14px; }
+      .brand small { display: none; }
+      .top-actions { margin-left: auto; }
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); box-shadow: 18px 0 50px rgba(15,23,42,.18); }
+      .sidebar.open { transform: translateX(0); }
+      .app { margin-left: 0; padding: calc(var(--nav-h) + 46px) 14px 50px; }
+      .hero, .section-head, .section-body { padding-left: 20px; padding-right: 20px; }
+      .grid.cols-2, .grid.cols-3 { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); }
+    }
+    @media print {
+      .topbar, .sidebar, #progress, .menu-btn, .copy-btn { display: none !important; }
+      .app { margin: 0; padding: 0; }
+      body { background: #fff; }
+      .hero, .section { box-shadow: none; border-color: #cbd5e1; break-inside: avoid; }
+      .section { margin-bottom: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">C1</span>
+      <span>CSIS 3280 · Term Project<small>实战案例 1：家庭餐食计划系统</small></span>
+    </div>
+    <div class="top-actions">
+      <a class="top-btn" href="term-project.html">← 返回指导书</a>
+      <a class="top-btn" href="index.html">返回讲义</a>
+      <button class="top-btn primary" id="printBtn">打印 / 存 PDF</button>
+      <button class="menu-btn" id="menuBtn">☰ 目录</button>
+    </div>
+  </header>
+  <div id="progress"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-title">Case 1 · 目录</div>
+    <nav class="toc" id="toc">
+      <a href="#overview"><span class="n">01</span><span>案例定位与范围</span></a>
+      <a href="#features"><span class="n">02</span><span>功能与页面清单</span></a>
+      <a href="#database"><span class="n">03</span><span>数据库设计与 ERD</span></a>
+      <a href="#setup"><span class="n">04</span><span>Step 1：创建项目与配置</span></a>
+      <a href="#auth"><span class="n">05</span><span>Step 2：认证与角色</span></a>
+      <a href="#migrations"><span class="n">06</span><span>Step 3：Migration 与 Model</span></a>
+      <a href="#seed"><span class="n">07</span><span>Step 4：食物数据 Seed</span></a>
+      <a href="#validation"><span class="n">08</span><span>Step 5：表单校验</span></a>
+      <a href="#crud"><span class="n">09</span><span>Step 6：Controller 与路由</span></a>
+      <a href="#views"><span class="n">10</span><span>Step 7：Blade 视图</span></a>
+      <a href="#api"><span class="n">11</span><span>Step 8：TheMealDB API</span></a>
+      <a href="#demo"><span class="n">12</span><span>Step 9：QA 与视频演示</span></a>
+      <a href="#submit"><span class="n">13</span><span>Step 10：报告与打包</span></a>
+    </nav>
+    <div class="sidebar-hint">这是一个单人可完成、可完整演示的 Term Project 实战案例。</div>
+  </aside>
+
+  <div class="app">
+    <div class="hero">
+      <span class="eyebrow">TERM PROJECT · CASE STUDY 1</span>
+      <h1>家庭午餐/晚餐计划 + 购物清单系统</h1>
+      <p>按照老师的 Term Project 要求，从选题、数据库、CRUD、角色权限、API 到报告和视频，一步一步把这个项目做出来。</p>
+      <div class="hero-meta">
+        <span>1 人组</span><span>3 个核心模型</span><span>Laravel 12</span><span>MySQL / MariaDB</span><span>laravel/ui</span><span>TheMealDB API</span>
+      </div>
+    </div>
+
+    <!-- 01 -->
+    <section class="section" id="overview">
+      <div class="section-head"><div class="kicker">01 · Scope</div><h2>案例定位与范围</h2><p>这个项目非常适合一个人做：范围清楚、实体关系自然、视频容易演示。</p></div>
+      <div class="section-body">
+        <p class="lead">系统面向家庭用户：成员可以计划午餐和晚餐，记录每餐预算和份数，并生成对应购物清单；管理员可以管理所有计划、购物项和用户。</p>
+        <div class="grid cols-2">
+          <div class="card"><h4>做这些 <span class="badge post">IN</span></h4><ul><li>注册 / 登录 / 角色</li><li>餐食计划 CRUD</li><li>购物清单项 CRUD</li><li>Admin panel</li><li>表单校验</li><li>TheMealDB 随机菜品推荐</li><li>种子数据：中式、印尼、马来、新加坡、泰式</li></ul></div>
+          <div class="card"><h4>不做这些 <span class="badge delete">OUT</span></h4><ul><li>真实支付</li><li>骑手配送 / GPS</li><li>多家庭 household 系统</li><li>拖拽日历</li><li>复杂图表</li><li>付费 API</li><li>第三方登录</li></ul></div>
+        </div>
+        <div class="callout info"><strong>为什么达标</strong>1 人组要求至少 N+1 = 2 个模型；本案例做 3 个核心模型 <code>users</code>、<code>meal_plans</code>、<code>shopping_items</code>，已经超过最低要求，同时 ERD 仍有 1:N 关系可讲。</div>
+        <div class="flow"><div class="flow-node">Home<small>本周餐食计划</small></div><div class="flow-arrow">→</div><div class="flow-node">Auth<small>laravel/ui</small></div><div class="flow-arrow">→</div><div class="flow-node">MealPlan<small>主实体 CRUD</small></div><div class="flow-arrow">→</div><div class="flow-node">ShoppingItem<small>购物清单 CRUD</small></div><div class="flow-arrow">→</div><div class="flow-node">Admin<small>全量管理</small></div><div class="flow-arrow">→</div><div class="flow-node">API<small>菜品推荐</small></div></div>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="section" id="features">
+      <div class="section-head"><div class="kicker">02 · Features</div><h2>功能与页面清单</h2><p>老师要求至少 3 类 view；这里把它们明确落到文件名。</p></div>
+      <div class="section-body">
+        <div class="table-wrap"><table><thead><tr><th>页面类别</th><th>文件 / 路由</th><th>功能</th></tr></thead><tbody><tr><td>Landing / Home</td><td><code>resources/views/home/index.blade.php</code> · <code>/</code></td><td>按日期显示本周午餐/晚餐计划；未登录也可看公开示例。</td></tr><tr><td>Entity view</td><td><code>resources/views/meal-plan/*.blade.php</code> · <code>/meal-plans</code></td><td>餐食计划列表、详情、创建、编辑；显示购物清单。</td></tr><tr><td>Admin page</td><td><code>resources/views/admin/*.blade.php</code> · <code>/admin</code></td><td>管理所有计划、购物项、用户；修改订单/完成状态。</td></tr><tr><td>Auth</td><td><code>laravel/ui</code></td><td>注册、登录、退出；由 <code>role</code> 区分 admin / member。</td></tr><tr><td>API feature</td><td><code>/meal-plans/suggest</code></td><td>从 TheMealDB 取随机菜品，填入新建计划表单。</td></tr></tbody></table></div>
+        <div class="callout tip"><strong>真实场景感</strong>首页不是“商品列表”，而是“本周家庭菜单”；详情页显示预算 vs 购物项；Admin 能改“是否已做 / 是否已买”，这比纯 CRUD 更像真实网站。</div>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="section" id="database">
+      <div class="section-head"><div class="kicker">03 · Database</div><h2>数据库设计与 ERD</h2><p>先定表结构，再写代码。主实体要满足“5 个不同类型属性”。</p></div>
+      <div class="section-body">
+        <h3>3 张核心表</h3>
+        <div class="table-wrap"><table><thead><tr><th>表</th><th>关键字段</th><th>说明</th></tr></thead><tbody><tr><td><code>users</code></td><td>id, name, email, password, role, timestamps</td><td><code>role</code> = admin / member</td></tr><tr><td><code>meal_plans</code></td><td>id, user_id, title, meal_type, cuisine, planned_date, budget, servings, is_cooked, notes, image_path, timestamps</td><td>主实体；9 个业务属性，类型不同</td></tr><tr><td><code>shopping_items</code></td><td>id, meal_plan_id, name, quantity, unit, category, is_bought, timestamps</td><td>购物清单项；与 meal plan 是 1:N</td></tr></tbody></table></div>
+        <div class="callout info"><strong>主实体字段类型</strong><code>title</code>=string，<code>meal_type</code>=enum，<code>cuisine</code>=string，<code>planned_date</code>=date，<code>budget</code>=decimal，<code>servings</code>=integer，<code>is_cooked</code>=boolean，<code>notes</code>=text，<code>image_path</code>=string。明显超过 5 个不同类型要求。</div>
+        <h3>ERD</h3>
+        <div class="erd">
+          <svg viewBox="0 0 880 330" role="img" aria-label="ERD of users, meal_plans and shopping_items">
+            <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#4f46e5"/></marker></defs>
+            <g font-family="Consolas, Menlo, monospace" font-size="12">
+              <rect x="40" y="45" width="225" height="150" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+              <text x="56" y="73" font-weight="bold" fill="#3730a3">users</text>
+              <text x="56" y="97" fill="#1f2937">PK  id</text>
+              <text x="56" y="119" fill="#1f2937">    name / email</text>
+              <text x="56" y="141" fill="#1f2937">    password</text>
+              <text x="56" y="163" fill="#b91c1b">    role (admin|member)</text>
+              <text x="56" y="185" fill="#64748b">    timestamps</text>
+
+              <rect x="330" y="35" width="250" height="205" rx="12" fill="#ecfdf5" stroke="#0d9488" stroke-width="2"/>
+              <text x="346" y="63" font-weight="bold" fill="#115e59">meal_plans</text>
+              <text x="346" y="87" fill="#1f2937">PK  id</text>
+              <text x="346" y="109" fill="#b91c1b">FK  user_id</text>
+              <text x="346" y="131" fill="#1f2937">    title / meal_type</text>
+              <text x="346" y="153" fill="#1f2937">    cuisine</text>
+              <text x="346" y="175" fill="#1f2937">    planned_date</text>
+              <text x="346" y="197" fill="#1f2937">    budget / servings</text>
+              <text x="346" y="219" fill="#64748b">    is_cooked / notes / image</text>
+
+              <rect x="640" y="70" width="215" height="145" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+              <text x="656" y="98" font-weight="bold" fill="#92400e">shopping_items</text>
+              <text x="656" y="122" fill="#1f2937">PK  id</text>
+              <text x="656" y="144" fill="#b91c1b">FK  meal_plan_id</text>
+              <text x="656" y="166" fill="#1f2937">    name / quantity</text>
+              <text x="656" y="188" fill="#1f2937">    unit / category</text>
+              <text x="656" y="210" fill="#64748b">    is_bought</text>
+
+              <line x1="265" y1="120" x2="330" y2="120" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow)"/>
+              <text x="274" y="111" fill="#4f46e5" font-weight="bold">1</text><text x="300" y="111" fill="#4f46e5" font-weight="bold">N</text>
+              <line x1="640" y1="140" x2="580" y2="140" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+              <text x="596" y="131" fill="#b45309" font-weight="bold">1</text><text x="618" y="131" fill="#b45309" font-weight="bold">N</text>
+              <text x="40" y="275" font-size="12" fill="#64748b">Cardinality：User 1:N MealPlan；MealPlan 1:N ShoppingItem。</text>
+              <text x="40" y="300" font-size="12" fill="#b91c1b">Admin 高级功能：删除 MealPlan 时 cascadeOnDelete 删除其 ShoppingItems。</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="section" id="setup">
+      <div class="section-head"><div class="kicker">04 · Step 1</div><h2>创建项目与配置数据库</h2><p>先建 Laravel 12 项目和 MySQL 数据库。</p></div>
+      <div class="section-body">
+        <div class="step"><span class="no">1</span><h4>创建 Laravel 12 项目</h4>
+          <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>composer create-project laravel/laravel:^12.0 family-meal-planner
+cd family-meal-planner
+php artisan --version</code></pre></div>
+        </div>
+        <div class="step"><span class="no">2</span><h4>创建数据库</h4>
+          <p>启动 XAMPP / MariaDB，在命令行执行：</p>
+          <div class="code-wrap"><div class="code-label"><span>MySQL / MariaDB</span><button class="copy-btn">复制</button></div><pre><code>CREATE DATABASE family_meal_planner;
+SHOW DATABASES;</code></pre></div>
+        </div>
+        <div class="step"><span class="no">3</span><h4>配置 .env</h4>
+          <div class="code-wrap"><div class="code-label"><span>.env</span><button class="copy-btn">复制</button></div><pre><code>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=family_meal_planner
+DB_USERNAME=root
+DB_PASSWORD=</code></pre></div>
+          <div class="callout warn"><strong>注意</strong>不要用 SQLite；root 空密码只适用于本地 XAMPP 开发环境。提交时保留 <code>.env.example</code>，不要上传真实 <code>.env</code>。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="section" id="auth">
+      <div class="section-head"><div class="kicker">05 · Step 2</div><h2>laravel/ui 认证与角色</h2><p>老师明确要求使用 Laravel/UI package，不要手写登录注册。</p></div>
+      <div class="section-body">
+        <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>composer require laravel/ui
+php artisan ui bootstrap --auth
+npm install
+npm run build</code></pre></div>
+        <p>给 <code>users</code> 加角色字段：</p>
+        <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:migration add_role_to_users_table --table=users</code></pre></div>
+        <div class="code-wrap"><div class="code-label"><span>migration 的 up()</span><button class="copy-btn">复制</button></div><pre><code>$table-&gt;string('role')-&gt;default('member');</code></pre></div>
+        <p>创建 admin middleware：</p>
+        <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:middleware IsAdmin</code></pre></div>
+        <div class="callout info"><strong>角色逻辑</strong><code>member</code> 只能管理自己的 meal plans；<code>admin</code> 可以管理全部计划、购物项和用户。报告里要明确写出这一点。</div>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section class="section" id="migrations">
+      <div class="section-head"><div class="kicker">06 · Step 3</div><h2>Migration 与 Model</h2><p>用 Artisan 生成，再按字段补全。</p></div>
+      <div class="section-body">
+        <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:model MealPlan -m
+php artisan make:model ShoppingItem -m
+php artisan migrate</code></pre></div>
+        <h3>meal_plans migration</h3>
+        <div class="code-wrap"><div class="code-label"><span>create_meal_plans_table.php · up()</span><button class="copy-btn">复制</button></div><pre><code>Schema::create('meal_plans', function (Blueprint $table) {
+    $table-&gt;id();
+    $table-&gt;foreignId('user_id')-&gt;constrained()-&gt;cascadeOnDelete();
+    $table-&gt;string('title');
+    $table-&gt;enum('meal_type', ['breakfast', 'lunch', 'dinner']);
+    $table-&gt;string('cuisine')-&gt;nullable();
+    $table-&gt;date('planned_date');
+    $table-&gt;decimal('budget', 8, 2)-&gt;default(0);
+    $table-&gt;unsignedInteger('servings')-&gt;default(1);
+    $table-&gt;boolean('is_cooked')-&gt;default(false);
+    $table-&gt;text('notes')-&gt;nullable();
+    $table-&gt;string('image_path')-&gt;nullable();
+    $table-&gt;timestamps();
+});</code></pre></div>
+        <h3>shopping_items migration</h3>
+        <div class="code-wrap"><div class="code-label"><span>create_shopping_items_table.php · up()</span><button class="copy-btn">复制</button></div><pre><code>Schema::create('shopping_items', function (Blueprint $table) {
+    $table-&gt;id();
+    $table-&gt;foreignId('meal_plan_id')-&gt;constrained('meal_plans')-&gt;cascadeOnDelete();
+    $table-&gt;string('name');
+    $table-&gt;decimal('quantity', 8, 2)-&gt;default(1);
+    $table-&gt;string('unit')-&gt;default('pcs');
+    $table-&gt;enum('category', ['protein','vegetable','staple','seasoning','drink','other'])-&gt;default('other');
+    $table-&gt;boolean('is_bought')-&gt;default(false);
+    $table-&gt;timestamps();
+});</code></pre></div>
+        <h3>Model 关系</h3>
+        <div class="code-wrap"><div class="code-label"><span>app/Models/MealPlan.php</span><button class="copy-btn">复制</button></div><pre><code>public function user()
+{
+    return $this-&gt;belongsTo(User::class);
+}
+
+public function shoppingItems()
+{
+    return $this-&gt;hasMany(ShoppingItem::class);
+}</code></pre></div>
+        <div class="callout tip"><strong>cascading deletion 演示点</strong>删除一个 MealPlan 时，下面的 ShoppingItems 会自动删除。这正是老师说的 admin specialized option 之一。</div>
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section class="section" id="seed">
+      <div class="section-head"><div class="kicker">07 · Step 4</div><h2>Food Seed Data（English Only）</h2><p>All food names and descriptions below are shown in English. These are the demo data for <code>meal_plans</code> and <code>shopping_items</code>.</p></div>
+      <div class="section-body">
+        <div class="callout info"><strong>Coverage check</strong>Breakfast: 24 entries. Lunch / Dinner: 33 entries. Total: 57 entries. Every item from the provided food list is included below in English.</div>
+
+        <h3>Breakfast Catalog — 24 entries</h3>
+        <div class="table-wrap"><table><thead><tr><th>Cuisine</th><th>Food name (English)</th><th>meal_type</th><th>Suggested shopping items (English)</th></tr></thead><tbody>
+          <tr><td>Chinese &amp; Hong Kong</td><td>Cantonese Congee (Century Egg &amp; Pork Congee; Pork Offal Congee; Sliced Fish Congee), usually served with You Tiao</td><td>breakfast</td><td>rice, century egg, pork, fish slices, ginger, scallion, fried dough sticks</td></tr>
+          <tr><td>Chinese &amp; Hong Kong</td><td>Fried Dough Sticks (You Tiao) &amp; Soy Milk (Sweet Soy Milk or Savory / Salted Soy Milk)</td><td>breakfast</td><td>dough, flour, soybeans, sugar or salt</td></tr>
+          <tr><td>Chinese &amp; Hong Kong</td><td>Steamed Rice Noodle Rolls (Cheung Fun) &amp; Sesame Balls (Jin Deui)</td><td>breakfast</td><td>rice flour, sesame seeds, glutinous rice flour, sweet filling</td></tr>
+          <tr><td>Hong Kong</td><td>Hong Kong Café Breakfast Combo</td><td>breakfast</td><td>instant noodles, ham, eggs, toast, milk tea</td></tr>
+          <tr><td>Hong Kong</td><td>Satay Beef Instant Noodles</td><td>breakfast</td><td>instant noodles, beef, satay sauce, onion</td></tr>
+          <tr><td>Hong Kong</td><td>Ham &amp; Macaroni in Broth with Fried Eggs &amp; Buttered Toast</td><td>breakfast</td><td>macaroni, ham, eggs, bread, butter</td></tr>
+          <tr><td>Hong Kong</td><td>Hong Kong-Style Milk Tea &amp; Yuanyang (Coffee-Tea Mix)</td><td>breakfast</td><td>black tea, coffee, evaporated milk, sugar</td></tr>
+          <tr><td>Chinese</td><td>Savory Chinese Crepe (Jianbing) &amp; Steamed Buns (Baozi)</td><td>breakfast</td><td>crepe batter, egg, scallion, flour, bun filling</td></tr>
+          <tr><td>Indonesian</td><td>Bubur Ayam</td><td>breakfast</td><td>rice, chicken breast, fried shallots, You Tiao pieces, peanuts, sweet soy sauce</td></tr>
+          <tr><td>Indonesian</td><td>Nasi Uduk</td><td>breakfast</td><td>rice, coconut milk, lemongrass, pandan leaf, egg, tempeh, fried chicken, sambal</td></tr>
+          <tr><td>Indonesian</td><td>Nasi Kuning</td><td>breakfast</td><td>rice, turmeric powder, coconut milk, shredded beef, egg sheet, shrimp crackers</td></tr>
+          <tr><td>Indonesian</td><td>Dadar Gulung with Kopi Tubruk</td><td>breakfast</td><td>pandan leaf, coconut, palm sugar, flour, coffee</td></tr>
+          <tr><td>Malaysian</td><td>Kaya Toast with Soft-Boiled Eggs</td><td>breakfast</td><td>toast, kaya coconut jam, cold butter, eggs, dark soy sauce, white pepper</td></tr>
+          <tr><td>Malaysian</td><td>Teh Tarik (Pulled Milk Tea) &amp; Ipoh White Coffee</td><td>breakfast</td><td>tea, coffee, condensed milk, evaporated milk</td></tr>
+          <tr><td>Malaysian</td><td>Roti Canai with Dhal Curry</td><td>breakfast</td><td>flour, dhal lentils, curry spices, ghee</td></tr>
+          <tr><td>Malaysian</td><td>Ekonomi Bee Hoon</td><td>breakfast</td><td>rice vermicelli, soy sauce, egg, luncheon meat, chicken wings</td></tr>
+          <tr><td>Singaporean</td><td>Singaporean Kaya Butter Toast Set</td><td>breakfast</td><td>brown or white toast, kaya, butter, soft-boiled eggs, Kopi-O</td></tr>
+          <tr><td>Singaporean</td><td>Chwee Kueh</td><td>breakfast</td><td>rice flour, preserved radish, chili sauce</td></tr>
+          <tr><td>Singaporean</td><td>Chai Tow Kway (Fried Carrot Cake)</td><td>breakfast</td><td>radish, rice flour, egg, garlic, sweet dark soy sauce</td></tr>
+          <tr><td>Singaporean</td><td>Singapore Hokkien Prawn Mee</td><td>breakfast</td><td>yellow noodles, thick rice noodles, prawn stock, lime, sambal</td></tr>
+          <tr><td>Thai</td><td>Jok Moo (Thai Pork Congee)</td><td>breakfast</td><td>rice, pork meatballs, ginger, scallion, soft-boiled egg</td></tr>
+          <tr><td>Thai</td><td>Moo Ping with Sticky Rice (Khao Niao)</td><td>breakfast</td><td>pork belly, garlic, coconut milk, sticky rice, banana leaf</td></tr>
+          <tr><td>Thai</td><td>Kuay Teow Nam Sai</td><td>breakfast</td><td>rice noodles, pork or chicken bones, fish balls, pork slices, bean sprouts</td></tr>
+          <tr><td>Thai</td><td>Sangkhaya Bai Toey (Pandan Custard with Steamed Bread) with Thai Iced Tea / Cha Yen</td><td>breakfast</td><td>pandan leaf, coconut milk, custard, steamed bread, Thai tea</td></tr>
+        </tbody></table></div>
+
+        <h3>Lunch &amp; Dinner Catalog — 33 entries</h3>
+        <div class="table-wrap"><table><thead><tr><th>Cuisine</th><th>Food name (English)</th><th>meal_type</th><th>Suggested shopping items (English)</th></tr></thead><tbody>
+          <tr><td>Chinese</td><td>Dim Sum (Cantonese Morning Tea)</td><td>lunch</td><td>dumpling wrappers, shrimp, pork, bamboo shoots</td></tr>
+          <tr><td>Chinese</td><td>Steamed Shrimp Dumplings (Har Gow)</td><td>lunch</td><td>shrimp, wheat starch, bamboo shoots, scallion</td></tr>
+          <tr><td>Chinese</td><td>Open-Faced Pork &amp; Shrimp Dumplings (Siu Mai)</td><td>lunch</td><td>pork, shrimp, mushroom, dumpling wrappers</td></tr>
+          <tr><td>Chinese</td><td>BBQ Pork Buns (Char Siu Bao)</td><td>lunch</td><td>BBQ pork, flour, sugar, yeast</td></tr>
+          <tr><td>Chinese</td><td>Steamed Rice Noodle Rolls (Cheung Fun)</td><td>lunch</td><td>rice flour, shrimp or pork, soy sauce</td></tr>
+          <tr><td>Chinese</td><td>Soup Dumplings (Xiao Long Bao)</td><td>lunch</td><td>pork, aspic, flour, ginger, black vinegar</td></tr>
+          <tr><td>Chinese</td><td>Cantonese Roast Duck &amp; BBQ Pork (Char Siu)</td><td>dinner</td><td>duck, pork belly, hoisin sauce, honey, five-spice powder</td></tr>
+          <tr><td>Chinese</td><td>Peking Duck</td><td>dinner</td><td>duck, pancakes, hoisin sauce, cucumber, scallion</td></tr>
+          <tr><td>Chinese</td><td>Ginger and Scallion Lobster</td><td>dinner</td><td>lobster, ginger, scallion, soy sauce, cooking wine</td></tr>
+          <tr><td>Chinese</td><td>Kung Pao Chicken</td><td>lunch</td><td>chicken, peanuts, dried chili, scallion, soy sauce</td></tr>
+          <tr><td>Chinese</td><td>Mapo Tofu</td><td>dinner</td><td>tofu, minced beef, doubanjiang, Sichuan peppercorn, scallion</td></tr>
+          <tr><td>Chinese</td><td>Sichuan Boiled Beef in Chili Oil</td><td>dinner</td><td>beef, chili oil, doubanjiang, garlic, bean sprouts</td></tr>
+          <tr><td>Indonesian</td><td>Beef Rendang</td><td>dinner</td><td>beef, coconut milk, curry spices, kaffir lime leaf</td></tr>
+          <tr><td>Indonesian</td><td>Nasi Goreng</td><td>lunch</td><td>rice, egg, chicken, sweet soy sauce (Kecap Manis), shrimp crackers, satay</td></tr>
+          <tr><td>Indonesian</td><td>Mie Goreng</td><td>lunch</td><td>noodles, egg, chicken, sweet soy sauce, vegetables</td></tr>
+          <tr><td>Indonesian</td><td>Gado-Gado</td><td>lunch</td><td>boiled vegetables, tofu, tempeh, egg, peanut sauce</td></tr>
+          <tr><td>Indonesian</td><td>Nasi Campur</td><td>dinner</td><td>rice, curry chicken, tempeh, sambal, egg</td></tr>
+          <tr><td>Malaysian</td><td>Nasi Lemak</td><td>lunch</td><td>rice, coconut milk, rendang chicken or beef, anchovies, peanuts, egg, sambal</td></tr>
+          <tr><td>Malaysian</td><td>Char Kway Teow</td><td>lunch</td><td>flat rice noodles, prawns, Chinese sausage, bean sprouts, chives</td></tr>
+          <tr><td>Malaysian</td><td>Roti Canai with Curry</td><td>lunch</td><td>flatbread, chicken curry or potato curry, ghee</td></tr>
+          <tr><td>Malaysian</td><td>Penang Prawn Noodle Soup (Hokkien Mee)</td><td>lunch</td><td>prawn shells, pork bones, yellow noodles, rice noodles, chili</td></tr>
+          <tr><td>Malaysian</td><td>Chicken or Beef Satay</td><td>dinner</td><td>chicken or beef, turmeric, peanut sauce, skewers</td></tr>
+          <tr><td>Singaporean</td><td>Hainanese Chicken Rice</td><td>lunch</td><td>chicken, rice, ginger, scallion, dark soy sauce, chili sauce</td></tr>
+          <tr><td>Singaporean</td><td>Singapore Laksa</td><td>dinner</td><td>thick rice noodles, shrimp, fish cake, tofu puffs, coconut milk, shrimp paste</td></tr>
+          <tr><td>Singaporean</td><td>Chili Crab</td><td>dinner</td><td>crab (Dungeness crab in Canada), tomato-egg chili sauce, fried mantou buns</td></tr>
+          <tr><td>Singaporean</td><td>Bak Kut Teh</td><td>dinner</td><td>pork ribs, pepper or herbal broth, rice, You Tiao</td></tr>
+          <tr><td>Singaporean</td><td>Black Pepper Beef</td><td>dinner</td><td>beef, black pepper sauce, onion, bell pepper</td></tr>
+          <tr><td>Thai</td><td>Pad Thai</td><td>lunch</td><td>rice noodles, shrimp or chicken, tofu, peanuts, bean sprouts, tamarind sauce</td></tr>
+          <tr><td>Thai</td><td>Green Curry Chicken (Gaeng Keow Wan)</td><td>dinner</td><td>green curry paste, coconut milk, chicken, Thai basil, jasmine rice</td></tr>
+          <tr><td>Thai</td><td>Tom Yum Goong (Spicy &amp; Sour Prawn Soup)</td><td>dinner</td><td>prawns, lemongrass, galangal, lime, chili</td></tr>
+          <tr><td>Thai</td><td>Pad Kra Pao (Thai Basil Stir-Fry)</td><td>lunch</td><td>minced pork or chicken, holy basil, garlic, chili, fried egg</td></tr>
+          <tr><td>Thai</td><td>Pineapple Fried Rice</td><td>dinner</td><td>curry powder, shrimp, cashews, raisins, fresh pineapple</td></tr>
+          <tr><td>Thai</td><td>Massaman Beef Curry</td><td>dinner</td><td>beef, Massaman curry paste, coconut milk, potato, peanuts</td></tr>
+        </tbody></table></div>
+
+        <h3>Copy-ready English seed names</h3>
+        <div class="code-wrap"><div class="code-label"><span>Food catalog arrays</span><button class="copy-btn">复制</button></div><pre><code>$breakfastCatalog = [
+    'Cantonese Congee (Century Egg &amp; Pork Congee; Pork Offal Congee; Sliced Fish Congee)',
+    'Fried Dough Sticks (You Tiao) &amp; Soy Milk (Sweet or Savory / Salted)',
+    'Steamed Rice Noodle Rolls (Cheung Fun) &amp; Sesame Balls (Jin Deui)',
+    'Hong Kong Café Breakfast Combo',
+    'Satay Beef Instant Noodles',
+    'Ham &amp; Macaroni in Broth with Fried Eggs &amp; Buttered Toast',
+    'Hong Kong-Style Milk Tea &amp; Yuanyang (Coffee-Tea Mix)',
+    'Savory Chinese Crepe (Jianbing) &amp; Steamed Buns (Baozi)',
+    'Bubur Ayam',
+    'Nasi Uduk',
+    'Nasi Kuning',
+    'Dadar Gulung with Kopi Tubruk',
+    'Kaya Toast with Soft-Boiled Eggs',
+    'Teh Tarik (Pulled Milk Tea) &amp; Ipoh White Coffee',
+    'Roti Canai with Dhal Curry',
+    'Ekonomi Bee Hoon',
+    'Singaporean Kaya Butter Toast Set',
+    'Chwee Kueh',
+    'Chai Tow Kway (Fried Carrot Cake)',
+    'Singapore Hokkien Prawn Mee',
+    'Jok Moo (Thai Pork Congee)',
+    'Moo Ping with Sticky Rice (Khao Niao)',
+    'Kuay Teow Nam Sai',
+    'Sangkhaya Bai Toey (Pandan Custard with Steamed Bread) with Thai Iced Tea / Cha Yen',
+];
+
+$lunchDinnerCatalog = [
+    'Dim Sum (Cantonese Morning Tea)',
+    'Steamed Shrimp Dumplings (Har Gow)',
+    'Open-Faced Pork &amp; Shrimp Dumplings (Siu Mai)',
+    'BBQ Pork Buns (Char Siu Bao)',
+    'Steamed Rice Noodle Rolls (Cheung Fun)',
+    'Soup Dumplings (Xiao Long Bao)',
+    'Cantonese Roast Duck &amp; BBQ Pork (Char Siu)',
+    'Peking Duck',
+    'Ginger and Scallion Lobster',
+    'Kung Pao Chicken',
+    'Mapo Tofu',
+    'Sichuan Boiled Beef in Chili Oil',
+    'Beef Rendang',
+    'Nasi Goreng',
+    'Mie Goreng',
+    'Gado-Gado',
+    'Nasi Campur',
+    'Nasi Lemak',
+    'Char Kway Teow',
+    'Roti Canai with Curry',
+    'Penang Prawn Noodle Soup (Hokkien Mee)',
+    'Chicken or Beef Satay',
+    'Hainanese Chicken Rice',
+    'Singapore Laksa',
+    'Chili Crab',
+    'Bak Kut Teh',
+    'Black Pepper Beef',
+    'Pad Thai',
+    'Green Curry Chicken (Gaeng Keow Wan)',
+    'Tom Yum Goong (Spicy &amp; Sour Prawn Soup)',
+    'Pad Kra Pao (Thai Basil Stir-Fry)',
+    'Pineapple Fried Rice',
+    'Massaman Beef Curry',
+];</code></pre></div>
+
+        <div class="code-wrap"><div class="code-label"><span>php artisan make:seeder MealPlanSeeder</span><button class="copy-btn">复制</button></div><pre><code>$plans = [
+    ['title' =&gt; 'Nasi Lemak', 'meal_type' =&gt; 'lunch', 'cuisine' =&gt; 'Malaysian', 'planned_date' =&gt; '2026-12-02', 'budget' =&gt; 18.00, 'servings' =&gt; 3, 'is_cooked' =&gt; false],
+    ['title' =&gt; 'Pad Thai', 'meal_type' =&gt; 'lunch', 'cuisine' =&gt; 'Thai', 'planned_date' =&gt; '2026-12-03', 'budget' =&gt; 22.50, 'servings' =&gt; 2, 'is_cooked' =&gt; false],
+    ['title' =&gt; 'Beef Rendang', 'meal_type' =&gt; 'dinner', 'cuisine' =&gt; 'Indonesian', 'planned_date' =&gt; '2026-12-03', 'budget' =&gt; 30.00, 'servings' =&gt; 4, 'is_cooked' =&gt; false],
+];
+
+foreach ($plans as $plan) {
+    $mealPlan = MealPlan::create($plan + ['user_id' =&gt; 1]);
+
+    ShoppingItem::create([
+        'meal_plan_id' =&gt; $mealPlan-&gt;id,
+        'name' =&gt; 'Main ingredient',
+        'quantity' =&gt; 1,
+        'unit' =&gt; 'pack',
+        'category' =&gt; 'staple',
+        'is_bought' =&gt; false,
+    ]);
+}</code></pre></div>
+        <div class="callout info"><strong>Breakfast ideas and API fallback</strong>No fourth table is needed. Use the English breakfast names above as homepage suggestion cards or as a local fallback when TheMealDB is unavailable.</div>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section class="section" id="validation">
+      <div class="section-head"><div class="kicker">08 · Step 5</div><h2>表单校验</h2><p>老师要求：无效输入不能写进数据库。</p></div>
+      <div class="section-body">
+        <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:request StoreMealPlanRequest
+php artisan make:request UpdateMealPlanRequest
+php artisan make:request StoreShoppingItemRequest</code></pre></div>
+        <div class="code-wrap"><div class="code-label"><span>StoreMealPlanRequest::rules()</span><button class="copy-btn">复制</button></div><pre><code>return [
+    'title'        =&gt; 'required|string|max:255',
+    'meal_type'    =&gt; 'required|in:breakfast,lunch,dinner',
+    'cuisine'      =&gt; 'nullable|string|max:100',
+    'planned_date' =&gt; 'required|date',
+    'budget'       =&gt; 'required|numeric|min:0',
+    'servings'     =&gt; 'required|integer|min:1',
+    'is_cooked'    =&gt; 'boolean',
+    'notes'        =&gt; 'nullable|string',
+    'image'        =&gt; 'nullable|image|max:2048',
+];</code></pre></div>
+        <div class="code-wrap"><div class="code-label"><span>StoreShoppingItemRequest::rules()</span><button class="copy-btn">复制</button></div><pre><code>return [
+    'meal_plan_id' =&gt; 'required|exists:meal_plans,id',
+    'name'         =&gt; 'required|string|max:255',
+    'quantity'     =&gt; 'required|numeric|min:0',
+    'unit'         =&gt; 'required|string|max:20',
+    'category'     =&gt; 'required|in:protein,vegetable,staple,seasoning,drink,other',
+    'is_bought'    =&gt; 'boolean',
+];</code></pre></div>
+        <div class="callout warn"><strong>QA 方法</strong>故意输入空 title、负数 budget、0 servings、不存在的 meal_plan_id，确认页面显示错误且数据库没有新增记录。</div>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section class="section" id="crud">
+      <div class="section-head"><div class="kicker">09 · Step 6</div><h2>Controller 与路由</h2><p>每个模型都要有 controller 和 CRUD。</p></div>
+      <div class="section-body">
+        <div class="code-wrap"><div class="code-label"><span>终端</span><button class="copy-btn">复制</button></div><pre><code>php artisan make:controller MealPlanController --resource
+php artisan make:controller ShoppingItemController --resource
+php artisan make:controller Admin\MealPlanController --resource
+php artisan make:controller Admin\ShoppingItemController --resource
+php artisan make:controller Admin\UserController --resource</code></pre></div>
+        <div class="code-wrap"><div class="code-label"><span>routes/web.php</span><button class="copy-btn">复制</button></div><pre><code>Route::view('/', 'home.index')-&gt;name('home.index');
+
+Route::middleware('auth')-&gt;group(function () {
+    Route::resource('meal-plans', MealPlanController::class)-&gt;names([
+        'index' =&gt; 'meal-plan.index', 'create' =&gt; 'meal-plan.create',
+        'store' =&gt; 'meal-plan.store', 'show' =&gt; 'meal-plan.show',
+        'edit' =&gt; 'meal-plan.edit', 'update' =&gt; 'meal-plan.update',
+        'destroy' =&gt; 'meal-plan.destroy',
+    ]);
+
+    Route::resource('shopping-items', ShoppingItemController::class)
+        -&gt;only(['index','create','store','update','destroy'])
+        -&gt;names([
+            'index' =&gt; 'shopping-item.index', 'create' =&gt; 'shopping-item.create',
+            'store' =&gt; 'shopping-item.store', 'update' =&gt; 'shopping-item.update',
+            'destroy' =&gt; 'shopping-item.destroy',
+        ]);
+
+    Route::get('/meal-plans/suggest', [MealPlanController::class, 'suggest'])
+        -&gt;name('meal-plan.suggest');
+});
+
+Route::middleware(['auth', 'admin'])-&gt;prefix('admin')-&gt;group(function () {
+    Route::get('/', [Admin\DashboardController::class, 'index'])-&gt;name('admin.dashboard');
+    Route::resource('meal-plans', Admin\MealPlanController::class)-&gt;names([/* admin.meal-plan.* */]);
+    Route::resource('shopping-items', Admin\ShoppingItemController::class)-&gt;names([/* admin.shopping-item.* */]);
+    Route::resource('users', Admin\UserController::class)-&gt;names([/* admin.user.* */]);
+});</code></pre></div>
+        <div class="callout info"><strong>简化写法</strong>如果觉得手动写所有 <code>names()</code> 太长，可以不自定义，但 Blade 里就要统一用默认名，例如 <code>meal-plans.index</code>。关键是前后一致。</div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="section" id="views">
+      <div class="section-head"><div class="kicker">10 · Step 7</div><h2>Blade 视图</h2><p>模板继承 + 数据循环 + 表单回显。</p></div>
+      <div class="section-body">
+        <div class="code-wrap"><div class="code-label"><span>meal-plan/index.blade.php（节选）</span><button class="copy-btn">复制</button></div><pre><code>@extends('layouts.app')
+@section('title', $viewData['title'])
+@section('content')
+&lt;div class="row"&gt;
+  @forelse ($viewData['mealPlans'] as $plan)
+    &lt;div class="col-md-6 col-lg-4 mb-3"&gt;
+      &lt;div class="card h-100"&gt;
+        &lt;div class="card-body"&gt;
+          &lt;h5 class="card-title"&gt;{{ $plan-&gt;title }}&lt;/h5&gt;
+          &lt;p class="card-text"&gt;
+            {{ strtoupper($plan-&gt;meal_type) }} · {{ $plan-&gt;planned_date-&gt;format('M d') }}
+            · ${{ number_format($plan-&gt;budget, 2) }}
+          &lt;/p&gt;
+          &lt;a href="{{ route('meal-plan.show', $plan-&gt;id) }}" class="btn btn-primary"&gt;Details&lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  @empty
+    &lt;p&gt;No meal plans yet. Create one for this week.&lt;/p&gt;
+  @endforelse
+&lt;/div&gt;
+@endsection</code></pre></div>
+        <div class="code-wrap"><div class="code-label"><span>meal-plan/show.blade.php · 购物清单</span><button class="copy-btn">复制</button></div><pre><code>@foreach ($viewData['mealPlan']-&gt;shoppingItems as $item)
+  &lt;li&gt;
+    {{ $item-&gt;name }} — {{ $item-&gt;quantity }} {{ $item-&gt;unit }}
+    @if ($item-&gt;is_bought) &lt;span class="badge bg-success"&gt;Bought&lt;/span&gt; @endif
+  &lt;/li&gt;
+@endforeach</code></pre></div>
+        <div class="callout tip"><strong>首页建议</strong>Home 页按 <code>planned_date</code> 分组显示本周计划，并在侧边放一个 “Breakfast Ideas” 卡片，展示你给的早餐清单样例。</div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="section" id="api">
+      <div class="section-head"><div class="kicker">11 · Step 8</div><h2>接入 TheMealDB API</h2><p>免费、无 key、无需注册，最适合这个主题。</p></div>
+      <div class="section-body">
+        <p class="lead">资源地址：<a href="https://www.themealdb.com/api.php" target="_blank" rel="noopener">https://www.themealdb.com/api.php</a></p>
+        <div class="code-wrap"><div class="code-label"><span>随机菜品接口</span><button class="copy-btn">复制</button></div><pre><code>https://www.themealdb.com/api/json/v1/1/random.php</code></pre></div>
+        <p>创建 Service：</p>
+        <div class="code-wrap"><div class="code-label"><span>app/Services/MealApiService.php</span><button class="copy-btn">复制</button></div><pre><code>&lt;?php
+namespace App\Services;
+
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
+
+class MealApiService
+{
+    public function randomMeal(): ?array
+    {
+        return Cache::remember('mealdb_random_' . now()-&gt;toDateString(), 600, function () {
+            $response = Http::timeout(5)-&gt;get(
+                'https://www.themealdb.com/api/json/v1/1/random.php'
+            );
+
+            if (! $response-&gt;successful()) {
+                return null;
+            }
+
+            return $response-&gt;json('meals.0');
+        });
+    }
+}</code></pre></div>
+        <div class="code-wrap"><div class="code-label"><span>MealPlanController@suggest</span><button class="copy-btn">复制</button></div><pre><code>public function suggest(MealApiService $api)
+{
+    $meal = $api-&gt;randomMeal();
+
+    if (! $meal) {
+        return response()-&gt;json(['error' =&gt; 'API unavailable'], 503);
+    }
+
+    return response()-&gt;json([
+        'title' =&gt; $meal['strMeal'],
+        'image' =&gt; $meal['strMealThumb'],
+        'notes' =&gt; $meal['strInstructions'],
+    ]);
+}</code></pre></div>
+        <div class="code-wrap"><div class="code-label"><span>Blade 按钮 + fetch（简化）</span><button class="copy-btn">复制</button></div><pre><code>&lt;button type="button" id="suggestBtn"&gt;Random Meal Suggestion&lt;/button&gt;
+
+&lt;script&gt;
+document.getElementById('suggestBtn').addEventListener('click', async () =&gt; {
+  const res = await fetch("{{ route('meal-plan.suggest') }}");
+  if (!res.ok) return alert('Suggestion unavailable. Please enter manually.');
+  const data = await res.json();
+  document.querySelector('[name="title"]').value = data.title;
+  document.querySelector('[name="notes"]').value = data.notes;
+});
+&lt;/script&gt;</code></pre></div>
+        <div class="callout warn"><strong>必须有 fallback</strong>API 失败时不能出现 error message。显示友好提示，并允许用户手动填写。视频里可以故意断网/刷新演示 fallback，但不要让它导致页面崩溃。</div>
+        <div class="callout info"><strong>缓存</strong>用 <code>Cache::remember()</code> 缓存 10 分钟，避免演示时每次刷新都换菜，也能减少 API 请求。</div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="section" id="demo">
+      <div class="section-head"><div class="kicker">12 · Step 9</div><h2>QA 与视频演示</h2><p>约 8 分钟，按时间轴讲清楚。</p></div>
+      <div class="section-body">
+        <div class="table-wrap"><table><thead><tr><th>时间</th><th>内容</th><th>演示重点</th></tr></thead><tbody><tr><td>00:00–00:40</td><td>自我介绍</td><td>姓名、ID、一个人负责全部模块。</td></tr><tr><td>00:40–01:30</td><td>项目简介</td><td>解决“家庭午餐晚餐计划混乱、购物清单遗漏”的问题。</td></tr><tr><td>01:30–02:20</td><td>技术栈 + ERD</td><td>Laravel 12、MySQL、laravel/ui、3 张表、1:N 关系。</td></tr><tr><td>02:20–03:10</td><td>登录与角色</td><td>注册 member、登录 admin、访问 /admin。</td></tr><tr><td>03:10–05:00</td><td>MealPlan CRUD</td><td>创建 Nasi Lemak、编辑预算、查看详情、删除计划并展示级联删除。</td></tr><tr><td>05:00–06:00</td><td>ShoppingItem CRUD</td><td>添加“椰浆 / 花生 / 鸡蛋”，勾选 is_bought。</td></tr><tr><td>06:00–07:00</td><td>API</td><td>点击 Random Meal Suggestion，自动填入菜名和备注。</td></tr><tr><td>07:00–07:40</td><td>校验与总结</td><td>输入负数 budget 被拦截；总结三个模型对应功能。</td></tr></tbody></table></div>
+        <div class="callout tip"><strong>演示数据建议</strong>用 Nasi Lemak、Pad Thai、Beef Rendang 这三条作为主线，因为它们来自你给的清单，画面上有真实菜名，比 “Test 123” 有说服力。</div>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="section" id="submit">
+      <div class="section-head"><div class="kicker">13 · Step 10</div><h2>报告与打包提交</h2><p>按老师给的目录结构，别漏文档和视频链接。</p></div>
+      <div class="section-body">
+        <h3>报告结构（英文段落式）</h3>
+        <ol><li>Title page：姓名、ID、main student。</li><li>Introduction：项目背景和目的。</li><li>Project description：三个实体、关系、技术栈、功能、ERD、个人负责全部模块、TheMealDB API。</li><li>Deployment manual：<code>composer install</code>、复制 <code>.env.example</code>、<code>php artisan key:generate</code>、<code>migrate</code>、<code>db:seed</code>、<code>serve</code>。</li><li>Use manual：≤2 页，分别写 member 和 admin 怎么操作。</li></ol>
+        <div class="tree">Project_ABcXXX.zip
+└── <b>Project_ABcXXX</b>
+    ├── <b>family-meal-planner</b>
+    │   ├── app/
+    │   ├── database/
+    │   ├── resources/
+    │   ├── routes/
+    │   ├── <i>.env.example</i>
+    │   ├── artisan
+    │   ├── composer.json
+    │   └── composer.lock
+    └── <b>Documentation</b>
+        ├── <i>video_link.txt</i>
+        └── <i>Project_ABcXXX.docx</i></div>
+        <div class="callout danger"><strong>提交前检查</strong>删除 <code>vendor/</code> 和 <code>node_modules/</code>；保留 <code>.env.example</code>；不要提交 <code>.env</code>；zip 必须能解压；<code>video_link.txt</code> 只放 URL，不放视频文件。</div>
+        <h3>最终自检</h3>
+        <ul><li>Laravel 12 + MySQL/MariaDB + laravel/ui</li><li>3 个模型，每个都有 controller + view + CRUD</li><li>meal_plans 有 9 个不同类型业务字段</li><li>admin / member 角色可用</li><li>FormRequest 校验有效</li><li>购物清单 1:N 与 cascading deletion 可演示</li><li>TheMealDB API 可见且有 fallback</li><li>Seed 数据来自真实食物清单</li><li>报告段落式、视频约 8 分钟、链接写入 txt</li></ul>
+      </div>
+    </section>
+
+    <div class="foot">Term Project Case 1 · Family Meal Planner & Shopping List · 根据 Term Project 要求与课堂案例整理</div>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const menuBtn = document.getElementById('menuBtn');
+      const links = Array.from(document.querySelectorAll('.toc a'));
+      const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+      const progress = document.getElementById('progress');
+
+      menuBtn.addEventListener('click', () => {
+        if (window.innerWidth <= 900) sidebar.classList.toggle('open');
+        else document.body.classList.toggle('sidebar-hidden');
+      });
+
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+      }
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => { if (entry.isIntersecting) setActive(entry.target.id); });
+      }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => observer.observe(s));
+
+      function updateProgress() {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.closest('.code-wrap').querySelector('pre').textContent;
+          const done = () => {
+            btn.textContent = '已复制';
+            btn.classList.add('done');
+            setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('done'); }, 1300);
+          };
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
+          } else { fallback(text, done); }
+        });
+      });
+      function fallback(text, done) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+        document.body.removeChild(ta);
+      }
+
+      setActive('overview');
+    })();
+  </script>
+</body>
+</html>
