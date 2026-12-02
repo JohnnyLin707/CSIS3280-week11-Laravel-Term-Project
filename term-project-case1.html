@@ -225,7 +225,8 @@
       <a href="#views"><span class="n">10</span><span>Step 7：Blade 视图</span></a>
       <a href="#api"><span class="n">11</span><span>Step 8：匹配型 API</span></a>
       <a href="#demo"><span class="n">12</span><span>Step 9：QA 与视频演示</span></a>
-      <a href="#submit"><span class="n">13</span><span>Step 10：报告与打包</span></a>
+      <a href="#deployment"><span class="n">13</span><span>Deployment Manual</span></a>
+      <a href="#submit"><span class="n">14</span><span>Step 10：报告与打包</span></a>
     </nav>
     <div class="sidebar-hint">这是一个单人可完成、可完整演示的 Term Project 实战案例。</div>
   </aside>
@@ -793,8 +794,75 @@ document.getElementById('suggestBtn').addEventListener('click', async () =&gt; {
     </section>
 
     <!-- 13 -->
+    <section class="section" id="deployment">
+      <div class="section-head"><div class="kicker">13 · Deployment Manual</div><h2>Deployment Manual</h2><p>Configuration documentation on how to get the Family Meal Planner running on a lab computer.</p></div>
+      <div class="section-body">
+        <p class="lead">This manual assumes a standard lab environment with PHP 8.2 or newer, Composer 2, Node.js with npm, and XAMPP with MySQL or MariaDB. No extra infrastructure is required.</p>
+
+        <div class="step"><span class="no">1</span><h4>Extract the project</h4>
+          <p>Unzip the submitted package and open the Laravel project folder.</p>
+          <div class="code-wrap"><div class="code-label"><span>Terminal</span><button class="copy-btn">复制</button></div><pre><code>cd Project_ABcXXX/family-meal-planner</code></pre></div>
+        </div>
+
+        <div class="step"><span class="no">2</span><h4>Install PHP and JavaScript dependencies</h4>
+          <div class="code-wrap"><div class="code-label"><span>Terminal</span><button class="copy-btn">复制</button></div><pre><code>composer install
+npm install
+npm run build</code></pre></div>
+          <div class="callout warn"><strong>Do not skip npm run build</strong>The layout loads compiled assets with Vite. If the build folder is missing, the page will fail with a Vite manifest error.</div>
+        </div>
+
+        <div class="step"><span class="no">3</span><h4>Create the environment file and application key</h4>
+          <div class="code-wrap"><div class="code-label"><span>macOS / Linux</span><button class="copy-btn">复制</button></div><pre><code>cp .env.example .env
+php artisan key:generate</code></pre></div>
+          <div class="code-wrap"><div class="code-label"><span>Windows CMD</span><button class="copy-btn">复制</button></div><pre><code>copy .env.example .env
+php artisan key:generate</code></pre></div>
+        </div>
+
+        <div class="step"><span class="no">4</span><h4>Create the MySQL or MariaDB database</h4>
+          <p>Start XAMPP, open MySQL or MariaDB, and run:</p>
+          <div class="code-wrap"><div class="code-label"><span>MySQL / MariaDB</span><button class="copy-btn">复制</button></div><pre><code>CREATE DATABASE family_meal_planner;
+SHOW DATABASES;</code></pre></div>
+        </div>
+
+        <div class="step"><span class="no">5</span><h4>Configure the database connection</h4>
+          <p>Open <code>.env</code> and update the database values to match the lab machine.</p>
+          <div class="code-wrap"><div class="code-label"><span>.env</span><button class="copy-btn">复制</button></div><pre><code>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=family_meal_planner
+DB_USERNAME=root
+DB_PASSWORD=</code></pre></div>
+          <div class="callout info"><strong>Local development only</strong>The root username with an empty password is used only because this is a local XAMPP development setup.</div>
+        </div>
+
+        <div class="step"><span class="no">6</span><h4>Run migrations and seeders</h4>
+          <div class="code-wrap"><div class="code-label"><span>Terminal</span><button class="copy-btn">复制</button></div><pre><code>php artisan migrate:fresh --seed</code></pre></div>
+          <p>This creates the users, meal_plans, and shopping_items tables. It also inserts two demo users, 57 meal plans, and 278 shopping items.</p>
+        </div>
+
+        <div class="step"><span class="no">7</span><h4>Start the development server</h4>
+          <div class="code-wrap"><div class="code-label"><span>Terminal</span><button class="copy-btn">复制</button></div><pre><code>php artisan serve</code></pre></div>
+          <p>Open <code>http://127.0.0.1:8000</code> in the browser.</p>
+        </div>
+
+        <h3>Demo Accounts</h3>
+        <div class="table-wrap"><table><thead><tr><th>Role</th><th>Email</th><th>Password</th><th>Access</th></tr></thead><tbody><tr><td>Admin</td><td><code>admin@example.com</code></td><td><code>password</code></td><td>Full admin panel and all records</td></tr><tr><td>Member</td><td><code>member@example.com</code></td><td><code>password</code></td><td>Own meal plans and shopping items</td></tr></tbody></table></div>
+
+        <h3>Optional Spoonacular API Setup</h3>
+        <p>The recipe lookup feature uses Spoonacular. Add a free key to <code>.env</code> if the grader should see live API results.</p>
+        <div class="code-wrap"><div class="code-label"><span>.env</span><button class="copy-btn">复制</button></div><pre><code>SPOONACULAR_API_KEY=your_spoonacular_api_key</code></pre></div>
+        <div class="callout tip"><strong>No instructor account needed</strong>The key stays on the server. The instructor only opens the web app and does not need to register for Spoonacular.</div>
+
+        <h3>Troubleshooting</h3>
+        <div class="table-wrap"><table><thead><tr><th>Problem</th><th>Likely cause</th><th>Solution</th></tr></thead><tbody><tr><td>SQLSTATE connection refused</td><td>MySQL / MariaDB is not running or the DB values are wrong.</td><td>Start XAMPP MySQL and recheck <code>DB_*</code> values in <code>.env</code>.</td></tr><tr><td>Vite manifest not found</td><td>Frontend assets were not built.</td><td>Run <code>npm install</code> then <code>npm run build</code>.</td></tr><tr><td>Class not found after upload</td><td>Composer dependencies are missing.</td><td>Run <code>composer install</code>.</td></tr><tr><td>403 on /admin</td><td>The logged-in user is not an admin.</td><td>Login with <code>admin@example.com</code>.</td></tr><tr><td>Recipe lookup shows fallback text</td><td>No API key or API quota exceeded.</td><td>Add the key to <code>.env</code> or accept the local fallback.</td></tr></tbody></table></div>
+
+        <div class="callout danger"><strong>Submission reminder</strong>Do not include <code>vendor/</code>, <code>node_modules/</code>, or the real <code>.env</code> file in the final zip. Keep <code>.env.example</code> so the marker can reproduce the setup.</div>
+      </div>
+    </section>
+
+    <!-- 14 -->
     <section class="section" id="submit">
-      <div class="section-head"><div class="kicker">13 · Step 10</div><h2>报告与打包提交</h2><p>按老师给的目录结构，别漏文档和视频链接。</p></div>
+      <div class="section-head"><div class="kicker">14 · Step 10</div><h2>报告与打包提交</h2><p>按老师给的目录结构，别漏文档和视频链接。</p></div>
       <div class="section-body">
         <h3>报告结构（英文段落式）</h3>
         <ol><li>Title page：姓名、ID、main student。</li><li>Introduction：项目背景和目的。</li><li>Project description：三个实体、关系、技术栈、功能、ERD、个人负责全部模块、Spoonacular API 及 API 匹配审计。</li><li>Deployment manual：<code>composer install</code>、复制 <code>.env.example</code>、<code>php artisan key:generate</code>、<code>migrate</code>、<code>db:seed</code>、<code>serve</code>。</li><li>Use manual：≤2 页，分别写 member 和 admin 怎么操作。</li></ol>
