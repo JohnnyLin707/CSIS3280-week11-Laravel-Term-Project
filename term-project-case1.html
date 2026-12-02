@@ -223,7 +223,7 @@
       <a href="#validation"><span class="n">08</span><span>Step 5：表单校验</span></a>
       <a href="#crud"><span class="n">09</span><span>Step 6：Controller 与路由</span></a>
       <a href="#views"><span class="n">10</span><span>Step 7：Blade 视图</span></a>
-      <a href="#api"><span class="n">11</span><span>Step 8：TheMealDB API</span></a>
+      <a href="#api"><span class="n">11</span><span>Step 8：匹配型 API</span></a>
       <a href="#demo"><span class="n">12</span><span>Step 9：QA 与视频演示</span></a>
       <a href="#submit"><span class="n">13</span><span>Step 10：报告与打包</span></a>
     </nav>
@@ -236,7 +236,7 @@
       <h1>家庭午餐/晚餐计划 + 购物清单系统</h1>
       <p>按照老师的 Term Project 要求，从选题、数据库、CRUD、角色权限、API 到报告和视频，一步一步把这个项目做出来。</p>
       <div class="hero-meta">
-        <span>1 人组</span><span>3 个核心模型</span><span>Laravel 12</span><span>MySQL / MariaDB</span><span>laravel/ui</span><span>TheMealDB API</span>
+        <span>1 人组</span><span>3 个核心模型</span><span>Laravel 12</span><span>MySQL / MariaDB</span><span>laravel/ui</span><span>Spoonacular API</span>
       </div>
     </div>
 
@@ -246,7 +246,7 @@
       <div class="section-body">
         <p class="lead">系统面向家庭用户：成员可以计划午餐和晚餐，记录每餐预算和份数，并生成对应购物清单；管理员可以管理所有计划、购物项和用户。</p>
         <div class="grid cols-2">
-          <div class="card"><h4>做这些 <span class="badge post">IN</span></h4><ul><li>注册 / 登录 / 角色</li><li>餐食计划 CRUD</li><li>购物清单项 CRUD</li><li>Admin panel</li><li>表单校验</li><li>TheMealDB 随机菜品推荐</li><li>种子数据：中式、印尼、马来、新加坡、泰式</li></ul></div>
+          <div class="card"><h4>做这些 <span class="badge post">IN</span></h4><ul><li>注册 / 登录 / 角色</li><li>餐食计划 CRUD</li><li>购物清单项 CRUD</li><li>Admin panel</li><li>表单校验</li><li>Spoonacular 按菜名匹配 API</li><li>种子数据：中式、印尼、马来、新加坡、泰式</li></ul></div>
           <div class="card"><h4>不做这些 <span class="badge delete">OUT</span></h4><ul><li>真实支付</li><li>骑手配送 / GPS</li><li>多家庭 household 系统</li><li>拖拽日历</li><li>复杂图表</li><li>付费 API</li><li>第三方登录</li></ul></div>
         </div>
         <div class="callout info"><strong>为什么达标</strong>1 人组要求至少 N+1 = 2 个模型；本案例做 3 个核心模型 <code>users</code>、<code>meal_plans</code>、<code>shopping_items</code>，已经超过最低要求，同时 ERD 仍有 1:N 关系可讲。</div>
@@ -258,7 +258,7 @@
     <section class="section" id="features">
       <div class="section-head"><div class="kicker">02 · Features</div><h2>功能与页面清单</h2><p>老师要求至少 3 类 view；这里把它们明确落到文件名。</p></div>
       <div class="section-body">
-        <div class="table-wrap"><table><thead><tr><th>页面类别</th><th>文件 / 路由</th><th>功能</th></tr></thead><tbody><tr><td>Landing / Home</td><td><code>resources/views/home/index.blade.php</code> · <code>/</code></td><td>按日期显示本周午餐/晚餐计划；未登录也可看公开示例。</td></tr><tr><td>Entity view</td><td><code>resources/views/meal-plan/*.blade.php</code> · <code>/meal-plans</code></td><td>餐食计划列表、详情、创建、编辑；显示购物清单。</td></tr><tr><td>Admin page</td><td><code>resources/views/admin/*.blade.php</code> · <code>/admin</code></td><td>管理所有计划、购物项、用户；修改订单/完成状态。</td></tr><tr><td>Auth</td><td><code>laravel/ui</code></td><td>注册、登录、退出；由 <code>role</code> 区分 admin / member。</td></tr><tr><td>API feature</td><td><code>/meal-plans/suggest</code></td><td>从 TheMealDB 取随机菜品，填入新建计划表单。</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>页面类别</th><th>文件 / 路由</th><th>功能</th></tr></thead><tbody><tr><td>Landing / Home</td><td><code>resources/views/home/index.blade.php</code> · <code>/</code></td><td>按日期显示本周午餐/晚餐计划；未登录也可看公开示例。</td></tr><tr><td>Entity view</td><td><code>resources/views/meal-plan/*.blade.php</code> · <code>/meal-plans</code></td><td>餐食计划列表、详情、创建、编辑；显示购物清单。</td></tr><tr><td>Admin page</td><td><code>resources/views/admin/*.blade.php</code> · <code>/admin</code></td><td>管理所有计划、购物项、用户；修改订单/完成状态。</td></tr><tr><td>Auth</td><td><code>laravel/ui</code></td><td>注册、登录、退出；由 <code>role</code> 区分 admin / member。</td></tr><tr><td>API feature</td><td><code>/meal-plans/suggest</code></td><td>输入 Food Seed Data 里的英文名，调用 Spoonacular 返回匹配菜谱、图片和说明。</td></tr></tbody></table></div>
         <div class="callout tip"><strong>真实场景感</strong>首页不是“商品列表”，而是“本周家庭菜单”；详情页显示预算 vs 购物项；Admin 能改“是否已做 / 是否已买”，这比纯 CRUD 更像真实网站。</div>
       </div>
     </section>
@@ -556,7 +556,7 @@ foreach ($plans as $plan) {
         'is_bought' =&gt; false,
     ]);
 }</code></pre></div>
-        <div class="callout info"><strong>Breakfast ideas and API fallback</strong>No fourth table is needed. Use the English breakfast names above as homepage suggestion cards or as a local fallback when TheMealDB is unavailable.</div>
+        <div class="callout info"><strong>Breakfast ideas and API fallback</strong>No fourth table is needed. Use the English breakfast names above as homepage suggestion cards or as a local fallback when the recipe API is unavailable.</div>
       </div>
     </section>
 
@@ -669,61 +669,117 @@ Route::middleware(['auth', 'admin'])-&gt;prefix('admin')-&gt;group(function () {
 
     <!-- 11 -->
     <section class="section" id="api">
-      <div class="section-head"><div class="kicker">11 · Step 8</div><h2>接入 TheMealDB API</h2><p>免费、无 key、无需注册，最适合这个主题。</p></div>
+      <div class="section-head"><div class="kicker">11 · Step 8</div><h2>API 匹配审计与接入方案</h2><p>Step 4 的 57 条食物来自你提供的清单，不是第三方 API 自动生成的。为了保证“API 内容必须匹配”，先做完在线审计，再决定接入方式。</p></div>
       <div class="section-body">
-        <p class="lead">资源地址：<a href="https://www.themealdb.com/api.php" target="_blank" rel="noopener">https://www.themealdb.com/api.php</a></p>
-        <div class="code-wrap"><div class="code-label"><span>随机菜品接口</span><button class="copy-btn">复制</button></div><pre><code>https://www.themealdb.com/api/json/v1/1/random.php</code></pre></div>
-        <p>创建 Service：</p>
-        <div class="code-wrap"><div class="code-label"><span>app/Services/MealApiService.php</span><button class="copy-btn">复制</button></div><pre><code>&lt;?php
+        <div class="callout warn"><strong>审计结论</strong>没有找到“免费、无 key、且完整包含 57 条食物”的公开 API。TheMealDB 只有 5/57 精确匹配；Spoonacular 是当前最可行的严格匹配方案，但它需要一个免费 API key。</div>
+
+        <h3>在线审计结果（2026-12-01）</h3>
+        <div class="table-wrap"><table><thead><tr><th>API</th><th>Key</th><th>覆盖范围</th><th>与 Step 4 的匹配</th><th>结论</th></tr></thead><tbody>
+          <tr><td><a href="https://www.themealdb.com/api.php" target="_blank" rel="noopener">TheMealDB</a></td><td>免费测试 key <code>1</code></td><td>支持按 area 筛选；有 Chinese、Thai、Malaysian；area 列表里有 Indonesian / Singaporean，但筛选返回空。</td><td>57 条中只有 <strong>5 条精确匹配</strong>：Kung Pao Chicken、Beef Rendang、Nasi Lemak、Pad Thai、Massaman Beef Curry。</td><td>不能作为 57 条食物的数据源；只可当无 key 随机推荐/fallback。</td></tr>
+          <tr><td><a href="https://spoonacular.com/food-api/docs" target="_blank" rel="noopener">Spoonacular</a></td><td>需要免费 API key</td><td>36 万+ recipes；支持 <code>query</code>、<code>titleMatch</code> 和 cuisine 筛选。cuisine 支持 Chinese、Thai、Indonesian、Singaporean；Malaysian 不在 cuisine 列表里，但可用菜名 query。</td><td>可以按 Step 4 的英文名逐条搜索，最可能匹配具体菜名。</td><td><strong>推荐作为主 API</strong>。</td></tr>
+          <tr><td><a href="https://api.qsxfr.top/detail.php?id=35" target="_blank" rel="noopener">Chinese Recipe API</a></td><td>无需 key</td><td>849 条中式菜谱，114 条早餐，覆盖 34 个省级行政区和 36 个菜系。</td><td>只覆盖中式/港式部分，不覆盖印尼、马来、新加坡、泰式。</td><td>可作为中式早餐补充，不做主 API。</td></tr>
+          <tr><td><a href="https://textualchef.com/developers/recipe-dataset" target="_blank" rel="noopener">Textual Chef</a></td><td>免费 sample；完整数据集 beta/keyed</td><td>4,700+ recipes；明确有 Chinese、Thai、Indonesian；Malaysian / Singaporean 未确认。</td><td>未验证能覆盖全部 57 条；完整 API 不适合实验室环境。</td><td>不建议用于本项目。</td></tr>
+        </tbody></table></div>
+
+        <div class="callout info"><strong>最终选择</strong>主 API 使用 <strong>Spoonacular</strong>，用 Step 4 的英文名作为查询词；API key 只放在服务器 <code>.env</code>，老师看视频不需要注册账号。TheMealDB 或本地数组只作为 fallback。</div>
+
+        <h3>1. 配置 API key</h3>
+        <div class="code-wrap"><div class="code-label"><span>.env.example</span><button class="copy-btn">复制</button></div><pre><code>SPOONACULAR_API_KEY=your_spoonacular_api_key</code></pre></div>
+        <div class="code-wrap"><div class="code-label"><span>config/services.php</span><button class="copy-btn">复制</button></div><pre><code>'spoonacular' =&gt; [
+    'key' =&gt; env('SPOONACULAR_API_KEY'),
+],</code></pre></div>
+        <div class="callout tip"><strong>为什么老师不需要账号</strong>API key 存在服务器环境变量里，页面上只显示 API 返回结果。视频演示时老师只是打开你的网站，不需要登录 Spoonacular。</div>
+
+        <h3>2. 创建 RecipeApiService</h3>
+        <div class="code-wrap"><div class="code-label"><span>app/Services/RecipeApiService.php</span><button class="copy-btn">复制</button></div><pre><code>&lt;?php
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
 
-class MealApiService
+class RecipeApiService
 {
-    public function randomMeal(): ?array
+    public function findRecipe(string $name): ?array
     {
-        return Cache::remember('mealdb_random_' . now()-&gt;toDateString(), 600, function () {
-            $response = Http::timeout(5)-&gt;get(
-                'https://www.themealdb.com/api/json/v1/1/random.php'
-            );
+        $key = config('services.spoonacular.key');
+
+        if (! $key) {
+            return null;
+        }
+
+        return Cache::remember('recipe_' . md5($name), 600, function () use ($name, $key) {
+            $response = Http::timeout(8)
+                -&gt;withHeaders(['x-api-key' =&gt; $key])
+                -&gt;get('https://api.spoonacular.com/recipes/complexSearch', [
+                    'query' =&gt; $name,
+                    'number' =&gt; 1,
+                    'addRecipeInformation' =&gt; true,
+                ]);
 
             if (! $response-&gt;successful()) {
                 return null;
             }
 
-            return $response-&gt;json('meals.0');
+            $recipe = $response-&gt;json('results.0');
+
+            if (! $recipe) {
+                return null;
+            }
+
+            return [
+                'title' =&gt; $recipe['title'] ?? $name,
+                'image' =&gt; $recipe['image'] ?? null,
+                'notes' =&gt; strip_tags($recipe['instructions'] ?? ''),
+                'source' =&gt; $recipe['sourceUrl'] ?? null,
+            ];
         });
     }
 }</code></pre></div>
-        <div class="code-wrap"><div class="code-label"><span>MealPlanController@suggest</span><button class="copy-btn">复制</button></div><pre><code>public function suggest(MealApiService $api)
-{
-    $meal = $api-&gt;randomMeal();
 
-    if (! $meal) {
-        return response()-&gt;json(['error' =&gt; 'API unavailable'], 503);
+        <h3>3. Controller</h3>
+        <div class="code-wrap"><div class="code-label"><span>MealPlanController@suggest</span><button class="copy-btn">复制</button></div><pre><code>public function suggest(RecipeApiService $api, Request $request)
+{
+    $name = $request-&gt;query('name', 'Nasi Lemak');
+    $recipe = $api-&gt;findRecipe($name);
+
+    if (! $recipe) {
+        return response()-&gt;json([
+            'title' =&gt; $name,
+            'image' =&gt; null,
+            'notes' =&gt; 'Local seed suggestion. Recipe API is temporarily unavailable.',
+            'fallback' =&gt; true,
+        ]);
     }
 
-    return response()-&gt;json([
-        'title' =&gt; $meal['strMeal'],
-        'image' =&gt; $meal['strMealThumb'],
-        'notes' =&gt; $meal['strInstructions'],
-    ]);
+    return response()-&gt;json($recipe);
 }</code></pre></div>
-        <div class="code-wrap"><div class="code-label"><span>Blade 按钮 + fetch（简化）</span><button class="copy-btn">复制</button></div><pre><code>&lt;button type="button" id="suggestBtn"&gt;Random Meal Suggestion&lt;/button&gt;
+
+        <h3>4. Blade 按钮</h3>
+        <div class="code-wrap"><div class="code-label"><span>Blade + fetch</span><button class="copy-btn">复制</button></div><pre><code>&lt;input type="text" id="suggestName" value="Nasi Lemak"&gt;
+&lt;button type="button" id="suggestBtn"&gt;Search Recipe by Seed Name&lt;/button&gt;
+&lt;img id="suggestImage" alt="Recipe preview" hidden width="180"&gt;
 
 &lt;script&gt;
 document.getElementById('suggestBtn').addEventListener('click', async () =&gt; {
-  const res = await fetch("{{ route('meal-plan.suggest') }}");
-  if (!res.ok) return alert('Suggestion unavailable. Please enter manually.');
+  const name = document.getElementById('suggestName').value;
+  const res = await fetch("{{ route('meal-plan.suggest') }}?name=" + encodeURIComponent(name));
   const data = await res.json();
+
   document.querySelector('[name="title"]').value = data.title;
   document.querySelector('[name="notes"]').value = data.notes;
+
+  const img = document.getElementById('suggestImage');
+  if (data.image) {
+    img.src = data.image;
+    img.hidden = false;
+  } else {
+    img.hidden = true;
+  }
 });
 &lt;/script&gt;</code></pre></div>
-        <div class="callout warn"><strong>必须有 fallback</strong>API 失败时不能出现 error message。显示友好提示，并允许用户手动填写。视频里可以故意断网/刷新演示 fallback，但不要让它导致页面崩溃。</div>
-        <div class="callout info"><strong>缓存</strong>用 <code>Cache::remember()</code> 缓存 10 分钟，避免演示时每次刷新都换菜，也能减少 API 请求。</div>
+
+        <div class="callout warn"><strong>必须有 fallback</strong>Spoonacular 免费额度有限，或 key 没配置时不能让页面报错。Controller 返回本地 seed 名称作为友好 fallback。</div>
+        <div class="callout info"><strong>缓存</strong>用 <code>Cache::remember()</code> 缓存 10 分钟。视频演示前先点一次，后续刷新会很快，也节省免费额度。</div>
       </div>
     </section>
 
@@ -731,7 +787,7 @@ document.getElementById('suggestBtn').addEventListener('click', async () =&gt; {
     <section class="section" id="demo">
       <div class="section-head"><div class="kicker">12 · Step 9</div><h2>QA 与视频演示</h2><p>约 8 分钟，按时间轴讲清楚。</p></div>
       <div class="section-body">
-        <div class="table-wrap"><table><thead><tr><th>时间</th><th>内容</th><th>演示重点</th></tr></thead><tbody><tr><td>00:00–00:40</td><td>自我介绍</td><td>姓名、ID、一个人负责全部模块。</td></tr><tr><td>00:40–01:30</td><td>项目简介</td><td>解决“家庭午餐晚餐计划混乱、购物清单遗漏”的问题。</td></tr><tr><td>01:30–02:20</td><td>技术栈 + ERD</td><td>Laravel 12、MySQL、laravel/ui、3 张表、1:N 关系。</td></tr><tr><td>02:20–03:10</td><td>登录与角色</td><td>注册 member、登录 admin、访问 /admin。</td></tr><tr><td>03:10–05:00</td><td>MealPlan CRUD</td><td>创建 Nasi Lemak、编辑预算、查看详情、删除计划并展示级联删除。</td></tr><tr><td>05:00–06:00</td><td>ShoppingItem CRUD</td><td>添加“椰浆 / 花生 / 鸡蛋”，勾选 is_bought。</td></tr><tr><td>06:00–07:00</td><td>API</td><td>点击 Random Meal Suggestion，自动填入菜名和备注。</td></tr><tr><td>07:00–07:40</td><td>校验与总结</td><td>输入负数 budget 被拦截；总结三个模型对应功能。</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>时间</th><th>内容</th><th>演示重点</th></tr></thead><tbody><tr><td>00:00–00:40</td><td>自我介绍</td><td>姓名、ID、一个人负责全部模块。</td></tr><tr><td>00:40–01:30</td><td>项目简介</td><td>解决“家庭午餐晚餐计划混乱、购物清单遗漏”的问题。</td></tr><tr><td>01:30–02:20</td><td>技术栈 + ERD</td><td>Laravel 12、MySQL、laravel/ui、3 张表、1:N 关系。</td></tr><tr><td>02:20–03:10</td><td>登录与角色</td><td>注册 member、登录 admin、访问 /admin。</td></tr><tr><td>03:10–05:00</td><td>MealPlan CRUD</td><td>创建 Nasi Lemak、编辑预算、查看详情、删除计划并展示级联删除。</td></tr><tr><td>05:00–06:00</td><td>ShoppingItem CRUD</td><td>添加“椰浆 / 花生 / 鸡蛋”，勾选 is_bought。</td></tr><tr><td>06:00–07:00</td><td>API</td><td>输入 “Nasi Lemak” 或 “Pad Thai”，点击 Search Recipe by Seed Name，自动填入匹配菜名、备注和图片预览。</td></tr><tr><td>07:00–07:40</td><td>校验与总结</td><td>输入负数 budget 被拦截；总结三个模型对应功能。</td></tr></tbody></table></div>
         <div class="callout tip"><strong>演示数据建议</strong>用 Nasi Lemak、Pad Thai、Beef Rendang 这三条作为主线，因为它们来自你给的清单，画面上有真实菜名，比 “Test 123” 有说服力。</div>
       </div>
     </section>
@@ -741,7 +797,7 @@ document.getElementById('suggestBtn').addEventListener('click', async () =&gt; {
       <div class="section-head"><div class="kicker">13 · Step 10</div><h2>报告与打包提交</h2><p>按老师给的目录结构，别漏文档和视频链接。</p></div>
       <div class="section-body">
         <h3>报告结构（英文段落式）</h3>
-        <ol><li>Title page：姓名、ID、main student。</li><li>Introduction：项目背景和目的。</li><li>Project description：三个实体、关系、技术栈、功能、ERD、个人负责全部模块、TheMealDB API。</li><li>Deployment manual：<code>composer install</code>、复制 <code>.env.example</code>、<code>php artisan key:generate</code>、<code>migrate</code>、<code>db:seed</code>、<code>serve</code>。</li><li>Use manual：≤2 页，分别写 member 和 admin 怎么操作。</li></ol>
+        <ol><li>Title page：姓名、ID、main student。</li><li>Introduction：项目背景和目的。</li><li>Project description：三个实体、关系、技术栈、功能、ERD、个人负责全部模块、Spoonacular API 及 API 匹配审计。</li><li>Deployment manual：<code>composer install</code>、复制 <code>.env.example</code>、<code>php artisan key:generate</code>、<code>migrate</code>、<code>db:seed</code>、<code>serve</code>。</li><li>Use manual：≤2 页，分别写 member 和 admin 怎么操作。</li></ol>
         <div class="tree">Project_ABcXXX.zip
 └── <b>Project_ABcXXX</b>
     ├── <b>family-meal-planner</b>
@@ -758,7 +814,7 @@ document.getElementById('suggestBtn').addEventListener('click', async () =&gt; {
         └── <i>Project_ABcXXX.docx</i></div>
         <div class="callout danger"><strong>提交前检查</strong>删除 <code>vendor/</code> 和 <code>node_modules/</code>；保留 <code>.env.example</code>；不要提交 <code>.env</code>；zip 必须能解压；<code>video_link.txt</code> 只放 URL，不放视频文件。</div>
         <h3>最终自检</h3>
-        <ul><li>Laravel 12 + MySQL/MariaDB + laravel/ui</li><li>3 个模型，每个都有 controller + view + CRUD</li><li>meal_plans 有 9 个不同类型业务字段</li><li>admin / member 角色可用</li><li>FormRequest 校验有效</li><li>购物清单 1:N 与 cascading deletion 可演示</li><li>TheMealDB API 可见且有 fallback</li><li>Seed 数据来自真实食物清单</li><li>报告段落式、视频约 8 分钟、链接写入 txt</li></ul>
+        <ul><li>Laravel 12 + MySQL/MariaDB + laravel/ui</li><li>3 个模型，每个都有 controller + view + CRUD</li><li>meal_plans 有 9 个不同类型业务字段</li><li>admin / member 角色可用</li><li>FormRequest 校验有效</li><li>购物清单 1:N 与 cascading deletion 可演示</li><li>Spoonacular 按菜名匹配 API 可见且有本地 fallback</li><li>Seed 数据来自真实食物清单</li><li>报告段落式、视频约 8 分钟、链接写入 txt</li></ul>
       </div>
     </section>
 
